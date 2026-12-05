@@ -515,8 +515,8 @@ static void drawScan() {
   const int n = rclink::scanCount();
   if (!n) {
     row(0, "Buscando...");
-    row(1, "Pon el receptor en");
-    row(2, "modo emparejamiento");
+    row(1, "Enciende el coche:");
+    row(2, "empareja en 3 s");
     return;
   }
   const int top = max(0, listCursor - 3);

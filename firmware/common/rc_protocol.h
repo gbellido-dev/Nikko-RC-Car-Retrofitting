@@ -17,6 +17,12 @@ constexpr uint16_t PULSE_NEUTRAL = 1500;  // us
 
 // Timeout que el RECEPTOR debe aplicar por su cuenta (README §8).
 constexpr uint16_t RX_FAILSAFE_TIMEOUT_MS = 200;
+// Ventana de emparejamiento del RECEPTOR tras cada arranque.
+constexpr uint16_t RX_PAIRING_WINDOW_MS = 3000;
+// Mandos que puede recordar un receptor; obedece a uno solo a la vez.
+constexpr uint8_t RX_MAX_TRANSMITTERS = 4;
+// Desarmado y sin CONTROL del propietario este tiempo => otro mando puede tomarlo.
+constexpr uint16_t RX_OWNER_RELEASE_MS = 1000;
 
 enum MsgType : uint8_t {
   DISCOVER = 1,   // TX -> broadcast: ¿hay receptores en modo emparejamiento?
@@ -25,7 +31,7 @@ enum MsgType : uint8_t {
   BIND_ACK = 4,   // RX -> TX: vinculación aceptada
   CONTROL = 5,    // TX -> RX: 100 Hz, pulsos y orden de armado
   TELEMETRY = 6,  // RX -> TX: estado real de armado, batería, enlace
-  UNBIND = 7,     // TX -> RX: desvincular
+  UNBIND = 7,     // TX -> RX: olvidar a este mando
 };
 
 struct __attribute__((packed)) Header {

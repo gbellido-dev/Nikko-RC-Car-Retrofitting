@@ -55,6 +55,8 @@ Provisionales, en `emisor/src/config.h` (README del mando §5):
 | Aceptar / guardar | Pulsación corta |
 | Atrás / cancelar | Pulsación larga |
 
+**Emparejar un coche:** con el coche apagado, en el mando ir a Menú → Emparejar → Buscar receptores. Después encender el coche: durante sus 3 primeros segundos aparece en la lista. Elegirlo y pulsar. El receptor queda guardado en el perfil activo; cada perfil puede tener un coche distinto.
+
 Indicador RGB del JoyC: apagado sin enlace · azul intermitente buscando · azul fijo enlazado y desarmado · amarillo intermitente armando · verde armado · rojo intermitente enlace perdido o failsafe.
 
 Pantalla de inicio (amarillo: perfil y estado; azul: datos):
@@ -104,12 +106,14 @@ Los valores se aplican en vivo mientras se editan y se guardan en NVS solo al co
 
 Definido en `common/rc_protocol.h` (canal Wi-Fi 1, versión 1):
 
-1. **Emparejamiento:** solo en una ventana explícita (por ejemplo, un pulsador al arrancar). Responder a `DISCOVER` con `ANNOUNCE` (nombre) y a `BIND_REQ` con `BIND_ACK` devolviendo la `session` recibida. Guardar la MAC del mando y, fuera de esa ventana, ignorar cualquier otro emisor. `UNBIND` borra la vinculación.
-2. **Control:** validar CRC, versión y MAC. Si cambia la `session`, desarmar.
-3. **Armado:** armar solo en el flanco 0→1 de `CTRL_WANT_ARMED` con `esc_us` igual al neutro. Desarmar en cuanto el bit valga 0.
-4. **Salidas:** desarmado → ESC = `fs_esc_us`; servo puede seguir `servo_us` (permite ajustar el trim). Armado → ESC = `esc_us`. Limitar siempre a 1000–2000 µs.
-5. **Failsafe propio:** sin `CONTROL` válido durante 200 ms → desarmar, ESC = `fs_esc_us`, servo = `fs_servo_us`, marcar `TLM_FAILSAFE`. No rearmar al volver la señal.
-6. **Telemetría:** enviar `TELEMETRY` a ≥ 20 Hz con la `session` actual, `TLM_ARMED` real, batería y RSSI. El mando considera perdido el enlace a los 300 ms sin telemetría.
+1. **Emparejamiento:** ventana de **3 s tras cada arranque**, tenga o no mandos guardados. Solo durante esa ventana responde a `DISCOVER` con `ANNOUNCE` (nombre) y a `BIND_REQ` con `BIND_ACK` devolviendo la `session` recibida. Fuera de ella ignora `DISCOVER` y `BIND_REQ`. El funcionamiento normal con mandos ya guardados no espera a que termine la ventana.
+2. **Varios mandos:** guarda una lista de hasta 4 MAC de mando en NVS. Volver a vincular un mando ya guardado no lo duplica; con la lista llena se sustituye el más antiguo. `UNBIND` borra solo el mando que lo envía.
+3. **Un solo mando al volante:** el coche obedece a un único mando a la vez, el *propietario*. Lo es el primer mando guardado que envíe `CONTROL` válido con el coche desarmado. Los `CONTROL` de otros mandos se ignoran y no reciben telemetría, por lo que en su pantalla aparece «SIN ENLACE». El propietario se libera solo cuando el coche está desarmado y lleva 1 s sin recibir su `CONTROL` (por ejemplo, al apagarlo). Nunca se cambia de propietario estando armado.
+4. **Control:** validar CRC, versión y MAC. Si cambia la `session` del propietario, desarmar.
+5. **Armado:** armar solo en el flanco 0→1 de `CTRL_WANT_ARMED` con `esc_us` igual al neutro. Desarmar en cuanto el bit valga 0.
+6. **Salidas:** desarmado → ESC = `fs_esc_us`; servo puede seguir `servo_us` (permite ajustar el trim). Armado → ESC = `esc_us`. Limitar siempre a 1000–2000 µs.
+7. **Failsafe propio:** sin `CONTROL` válido durante 200 ms → desarmar, ESC = `fs_esc_us`, servo = `fs_servo_us`, marcar `TLM_FAILSAFE`. No rearmar al volver la señal.
+8. **Telemetría:** enviar solo al propietario, `TELEMETRY` a ≥ 20 Hz con la `session` actual, `TLM_ARMED` real, batería y RSSI. El mando considera perdido el enlace a los 300 ms sin telemetría.
 
 ## Pendiente
 
