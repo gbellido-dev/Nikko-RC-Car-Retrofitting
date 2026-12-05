@@ -1,0 +1,338 @@
+# Mando RC JoyC V4 — documentación integral del proyecto
+
+**Revisión documental:** 5 de diciembre de 2026 · **CAD:** V4.0 · **Estado:** prototipo mecánico, electrónica y firmware pendientes de integración y ensayo físico.
+
+![Vista del modelo CAD](vista_assembly.png)
+
+Este documento reúne las decisiones tomadas durante el diseño del mando, las cotas disponibles, la especificación funcional del software y las instrucciones para continuar el proyecto. Las piezas suministradas corresponden a la V4, no a las versiones Nikko anteriores. Los valores propuestos no constituyen resultados de ensayos físicos.
+
+## 1. Objetivo y evolución
+
+Construir una emisora RC de dos canales, de formato compacto tipo Nikko, para controlar un coche con dos palancas proporcionales de retorno al centro, una vertical (aceleración, frenado y marcha atrás) y otra horizontal (dirección). El emisor y receptor se comunicarán por ESP-NOW de manera bidireccional, sin router. Debe ser posible configurar el servo y la señal del ESC desde la pantalla, emparejar distintos vehículos, consultar su telemetría y conservar perfiles al apagar.
+
+| Versión | Diseño | Dimensiones del cuerpo |
+|---|---|---|
+| V1 | Dos HW-504, XIAO ESP32-C3 | 158 × 100 × 35 mm |
+| V2 | Compacta, mismos componentes | 138 × 88 × 33 mm |
+| V3 | Fijaciones revisadas, USB inferior, insertos y guías de cables | 138 × 88 × 33 mm |
+| V4 | JoyC completo, SuperMini con antena, cargador independiente | 126 × 96 × 31 mm |
+
+La V4 sustituye los HW-504 por el módulo M5Stack JoyC disponible y el XIAO por el ESP32-C3 SuperMini seleccionado. El objetivo inicial de 120 × 80 × 30 mm se amplió para disponer de espacio para el OLED, el encoder y los conectores. El grosor del cuerpo no incluye palancas, guías, ruleta ni antena.
+
+## 2. Componentes y lista de materiales
+
+| Componente | Cantidad | Selección / condición |
+|---|---:|---|
+| M5Stack Hat JoyC U079 | 1 | Reutilizar completo: dos joysticks, pulsadores, STM32, 24 LED RGB, portabatería e interruptor original |
+| Batería original del JoyC | 1 | Litio 1S, 700 mAh nominales según M5Stack; comprobar etiqueta y protección de la celda real |
+| ESP32-C3 SuperMini | 1 | Variante con conector de antena externa; USB-C para firmware |
+| Antena 2,4 GHz y latiguillo | 1 | Conector de panel SMA/RP-SMA según unidad, no intercambiarlos sin comprobar compatibilidad |
+| Cargador y elevador LX-LCBST | 1 | USB-C exclusivamente para carga, salida ajustable a 5 V |
+| OLED SSD1306 | 1 | 0,96 pulgadas, 128 × 64, bicolor amarillo/azul, 4 pines I2C |
+| Encoder HW-040 (KY-040) | 1 | Incremental bidireccional, pulsación central, 20 pulsos/vuelta anunciados |
+| Interruptor general | 1 | ON/OFF permanente; rectangular provisional; considerar doble polo |
+| Resistencias 100 kΩ y 47 kΩ | 1 de cada | Divisor de tensión de batería del mando |
+| Condensador 100 nF | 1 | Filtrado ADC |
+| PCB auxiliar aislada | 1 | 18 × 14 mm reservados en CAD para divisor/distribución |
+| Tornillería M2/M3, insertos, arandelas, tuercas y cable | Según montaje | Ver [montaje mecánico](LEEME.md) |
+| ESP32-C3 receptor | 1 | Fuera de la carcasa; alimentación por regulador dedicado, ver [RECEPTOR.md](RECEPTOR.md) |
+| ESC KYRC 40A con escobillas | 1 | 2–3S LiPo / 5–9 NiMH, BEC 6 V (2 A etiqueta / 3 A ficha); ver [RECEPTOR.md](RECEPTOR.md) |
+| Servo digital 9 g D1090PL | 1 | 1,8 kgf·cm, 23 × 12 × 24 mm; tensión máxima por confirmar; ver [RECEPTOR.md](RECEPTOR.md) |
+| Batería del coche | 1 | Aún no definida; debe estar en el rango del ESC |
+
+No se incluye buzzer ni LEDs externos en la configuración base; se comentaron como opciones, pero se decidió dedicar el RGB del JoyC al estado de enlace y armado y mostrar batería en el OLED. No se requiere otro módulo de radio.
+
+## 3. Medidas y diseño mecánico
+
+Sistema CAD: X horizontal, Y+ hacia el canto superior, Z+ hacia el frontal. Unidades mm. Las cotas del código editable son la referencia para fabricar las piezas suministradas.
+
+| Elemento | Cota | Procedencia / estado |
+|---|---|---|
+| Cuerpo | 126 × 96 × 31 | Diseño V4 |
+| Pared / suelo / frontal | 2,5 / 2,8 / 2,8 | CAD |
+| Radio de esquinas | 10 | CAD |
+| Holgura nominal del labio | 0,35 por lado | CAD |
+| JoyC, envolvente del plano | 106 × 57 × 49,1 (con palancas y portabatería) | Plano aportado; ficha web indica 100 × 55 × 50, por lo que verificar físicamente |
+| Centros de joysticks | 66 | Plano JoyC |
+| Diámetro exterior de cada joystick | 40 | Plano JoyC |
+| Fijaciones JoyC | 28 × 38, fila superior a 5 del borde | Plano; diámetro real por medir |
+| Altura frontal JoyC respecto a su base | 34 | Plano |
+| Altura de apoyo JoyC en carcasa | Z = 23 | CAD, provisional |
+| ESP32 | 22,52 × 18 | Medida facilitada; altura y conector por verificar |
+| LX-LCBST | 23,5 × 19 | Cota comercial provisional; orientación y posición USB estimadas |
+| OLED PCB | 27,5 × 27,8 | Plano aportado |
+| OLED panel | 26,7 × 19,26 | Plano |
+| OLED área visible / activa | 23,744 × 12,864 / 21,744 × 10,864 | Plano |
+| OLED fijaciones | 23,5 × 23,8, agujeros Ø2 | Plano |
+| OLED ventana CAD | 24,2 × 13,3, desplazada +2,098 en Y desde centro PCB | CAD |
+| Encoder PCB | 24 × 20 | Imagen aportada; otras cotas comerciales inconsistentes |
+| Encoder montaje / eje D | Ø7,6 / nominal Ø6 | CAD, provisional; rosca y altura por comprobar |
+| Ruleta | Ø20 máx. × 11 de alto (Ø19 cuerpo) | CAD |
+| Interruptor | 19,6 × 13,2 | Hueco CAD, provisional |
+| Antena | Ø6,6; asiento reforzado de unos 3,6 | CAD, provisional |
+| USB-C (dos huecos) | 13,8 × 8, alivio exterior 16 × 9,5 | CAD, incluye espacio para clavija |
+| Abertura indicación carga | 7 × 3 | CAD, posición LED provisional; guía de luz no incluida |
+| Placa auxiliar | 18 × 14 | Espacio reservado, diseño |
+
+### Distribución y fijaciones
+
+![Distribución de componentes](vista_interior.png)
+
+![Vista explosionada](vista_exploded.png)
+
+| Elemento | Fijación |
+|---|---|
+| JoyC | Cuatro postes con agujero piloto Ø1,65, tornillos M2 provisionales, tapa central opcional desmontable |
+| OLED | Cuatro postes; fijar por PCB sin presionar el cristal |
+| Encoder | Tuerca/arandela si dispone de rosca, bridas posteriores antirrotación; ruleta impresa |
+| ESP32 y cargador | Cunas independientes, dos clips por placa; evitar componentes y soldaduras |
+| Batería | Portabatería original JoyC; acceso desmontando frontal/JoyC |
+| Antena | Conector de panel roscado y arandelas |
+| Interruptor | Encaje de panel, comprobar pestañas y espesor |
+| Carcasa | Cuatro insertos M3 en frontal, piloto Ø4,2 × 5,2; tornillos desde fondo |
+| Cableado | Guías y espacio auxiliar para placa; mantener separado de palancas y tornillos |
+
+![Base](vista_base.png)
+![Interior del frontal](vista_front_inside.png)
+
+### Restricción de los joysticks
+
+Se conservan los mecanismos, luces y pulsadores del JoyC. Las guías desmontables actúan sobre el capuchón, no sobre el eje: izquierda vertical y derecha horizontal. Ranura nominal 19 × 39 mm, variante 20,5 × 39 mm, espesor 5 mm. Separadores de 17, 19,5 y 22 mm. Distancia entre tornillos de guía 50 mm. El diámetro del capuchón de 16,5 mm usado en CAD es una hipótesis; la carrera teórica de ±11,25 mm no es una medida real. Comprobar altura, movimiento diagonal bloqueado, retorno y pulsación en todo el recorrido. Elegir la variante adecuada o editar parámetros. Los ejes no usados se ignorarán también por software.
+
+### Impresión y montaje
+
+PETG, 0,20 mm de capa, cuatro perímetros, 25–35 % de relleno, cinco capas superiores e inferiores. Base plana sobre cama, frontal STL ya orientado con cara exterior abajo, guías y galgas planas. Usar soportes locales en huecos laterales si se necesitan. Imprimir primero `gauge.stl`, `gauge_ports.stl` y `joy_gauge.stl`. No imprimir todas las variantes de guías/separadores salvo para ensayos. Revisar longitudes de tornillos e insertos con las unidades reales. Procedimiento detallado en [LEEME.md](LEEME.md).
+
+## 4. Alimentación y puertos USB
+
+Se seleccionaron dos USB-C independientes en el canto inferior: CHARGE a la izquierda y PROG a la derecha (visto de frente). No utilizar el USB de programación para cargar la batería. No se ha comprobado el esquema de alimentación de la variante SuperMini ni el del JoyC; el siguiente diagrama es una arquitectura propuesta, no un cableado certificado.
+
+```mermaid
+flowchart TD
+  USB[USB-C CHARGE: 5 V] --> C[LX-LCBST: cargador + elevador]
+  B[Batería JoyC 1S] <--> C
+  C -->|VO regulada a 5 V| S[Interruptor general / aislamiento]
+  S --> ESP[ESP32-C3 SuperMini]
+  PROG[USB-C PROG: PC] --> ESP
+  ESP <-->|I2C a niveles compatibles| J[JoyC]
+  ESP <-->|I2C 3,3 V| O[OLED]
+  E[Encoder 3,3 V] --> ESP
+  B --> D[Divisor ADC con desconexión]
+  D --> ESP
+  ESP <-->|ESP-NOW bidireccional| RX[ESP32 receptor]
+  RX --> ESC[ESC motor]
+  RX --> SERVO[Servo dirección]
+```
+
+La alimentación de potencia del JoyC se definirá después de comprobar el conector, el interruptor original, el esquema y los niveles I2C. Si se reutiliza el portabatería, evitar duplicar caminos de alimentación/carga. No conectar una celda directamente al pin 3V3 del ESP32.
+
+### LX-LCBST
+
+Según las fotografías comerciales aportadas: entrada recomendada 5 V (rango anunciado 4,2–6,5 V), carga 1S a 4,2 V, hasta 1 A programable, salida ajustable 4,2–28 V y potencia máxima anunciada 5 W. La salida real y corriente sostenible deberán medirse. Terminales: `B+`, `B-` para celda; `VO+`, `VO-` para salida; `IN+`, `IN-` para entrada alternativa. LED rojo/azul indican carga/fin según vendedor; comprobar comportamiento real. El potenciómetro visible ajusta la tensión de salida, no la corriente de carga.
+
+**Condiciones antes de conectar:**
+
+- Identificar batería, su corriente de carga admisible y protección contra sobrecarga, sobredescarga y cortocircuito. No asumir que la celda original está protegida. Los 300–350 mA son una propuesta conservadora inicial, solo si la ficha de la celda los admite y puede configurarse el cargador; 1 A no está validado para 700 mAh.
+- No puentear el punto T ni modificar protecciones sin esquema fiable. Usar una única ruta de carga y una celda en buen estado.
+- Ajustar la salida a 5 V con multímetro antes de conectar y verificar estabilidad con carga y picos del ESP32/RGB.
+- Cargar con mando apagado hasta verificar si existe power path y terminación correcta de carga. Para programar, desconectar la salida del elevador del ESP32; no conectar dos fuentes de 5 V directamente. Si se desea funcionamiento simultáneo, diseñar aislamiento/selección de fuente.
+- Comprobar que el interruptor corta efectivamente todos los consumos del mando (incluido JoyC y divisor cuando corresponda). La salida del elevador puede consumir en reposo incluso con interruptor OFF; medir.
+- Confirmar niveles I2C y pull-ups; si el JoyC opera con lógica de 5 V, emplear adaptación de nivel bidireccional. Los GPIO del ESP32 no toleran 5 V.
+- Mantener la celda y el cargador aislados de tornillos, cables pelados y calor; medir temperatura durante carga y operación antes de usar carcasa cerrada. La autonomía no está medida.
+
+## 5. Conexiones propuestas del emisor
+
+| Señal | ESP32-C3 SuperMini |
+|---|---|
+| Alimentación regulada | 5V, a través de interruptor/aislamiento |
+| Masa común | GND (comprobar topología de protección antes de cablear) |
+| I2C SDA | GPIO 4 |
+| I2C SCL | GPIO 5 |
+| OLED VCC | 3V3 |
+| Encoder CLK / DT / SW | GPIO 6 / 7 / 10 |
+| Encoder VCC | 3V3 |
+| Medida batería | GPIO 0, ADC1 |
+
+Asignación provisional para la variante de SuperMini de la foto, no para el antiguo XIAO. Confirmar pinout real y pines reservados; no conectar VCC del JoyC sin verificar. Alimentar encoder a 3,3 V para evitar pull-ups a 5 V. El HW-040 es digital, no analógico, a pesar de la descripción comercial.
+
+## 6. API I2C del JoyC y diagnóstico
+
+Fuentes oficiales [producto U079](https://docs.m5stack.com/en/hat/Hat_JoyC) y [protocolo I2C](https://m5stack.oss-cn-shenzhen.aliyuncs.com/resource/docs/protocol/U079/U079_I2C_PROTOCOL_EN.pdf), revisadas para esta compilación. STM32F030F4, dirección de 7 bits `0x38`, velocidad recomendada 100–400 kHz. OLED normalmente `0x3C` (confirmar con escáner). 12 RGB por joystick, 24 total; se documenta un color común y no direccionamiento individual.
+
+| Registro hexadecimal | Tipo | Función |
+|---|---|---|
+| 20,21,22 | R/W | RGB, un byte por componente |
+| 51–54 | R | Valores RAW LX, LY, RX, RY |
+| 60,61 | R | LX, LY normalizados 0–200 |
+| 62,63 | R | RX esperado, RY; verificar en hardware |
+| 64 | R | Pulsadores; PDF: bit 0 derecho, bit 4 izquierdo, activo a 1 |
+| 70–71 / 72–73 | R | Ángulos izquierdo/derecho, 0–360°, byte alto primero |
+| 74–75 / 76–77 | R | Distancias al centro, 0–100, byte alto primero |
+
+El PDF oficial repite Right Y en 0x62 y 0x63. Se interpreta 0x62 como candidato a X derecho, pero es imprescindible comprobarlo moviendo cada palanca. También validar los bits reales de pulsadores. Se incluye [ejemplo de diagnóstico](diagnostico_joyc.ino) que imprime los registros sin controlar motor alguno. No asumir soporte de escritura RGB consecutiva sin prueba; el ejemplo escribe cada registro individualmente.
+
+Lectura útil para conducir: 0x61 (aceleración) y previsiblemente 0x62 (dirección). Ignorar otros ejes para control pero mostrar los cuatro en diagnóstico. Centro nominal 100. Calibrar min/centro/max, inversión y zona muerta. Conversión ilustrativa 0/50/100/150/200 a 1000/1250/1500/1750/2000 µs (5 µs por paso), nunca imponer extremos sin validar servo/ESC y mecánica.
+
+## 7. Batería y telemetría
+
+Medir la celda antes del elevador: B+ → 100 kΩ → nodo ADC → 47 kΩ → referencia de masa compatible. Condensador 100 nF del nodo ADC a masa. El nodo va a GPIO0 con un mecanismo de desconexión que evite inyección de corriente al ESP32 apagado. Comprobar que no se puentea la protección de batería por una masa mal conectada. Tensión ADC máxima nominal a 4,2 V: 1,343 V. Factor de reconstrucción 147/47 = 3,12766. Usar lectura calibrada, atenuación adecuada (12 dB como punto de partida), filtrado y calibración con multímetro.
+
+```text
+Vbat = Vadc × (100 + 47) / 47
+```
+
+La estimación del porcentaje depende de química, carga y temperatura; no equivale a medida de capacidad. Curva inicial orientativa: 3,3 V = 0 %, 3,5 = 5 %, 3,6 = 10 %, 3,7 = 25 %, 3,8 = 45 %, 3,9 = 65 %, 4,0 = 80 %, 4,1 = 90 %, 4,2 = 100 %. Umbrales de aviso a definir y calibrar: bajo por debajo de ~3,7 V, recarga ~3,5 V, crítico ~3,3 V. No sustituir la protección física de batería por software. En crítico, ordenar detener/desarmar antes de pérdida de alimentación.
+
+El receptor medirá su propia batería mediante divisor dimensionado para su tensión máxima (no reutilizar sin cálculo el divisor 1S). Enviará voltaje y estado al mando; el número de celdas y química se ajustarán en el perfil. Mostrar telemetría caducada como no disponible, no como dato válido. Los avisos de batería se muestran en OLED, no mediante los RGB del JoyC.
+
+Pantalla principal propuesta (valores ficticios):
+
+```text
+RC-01  DISARMED  [LINK]
+TX 3.92 V         68%
+RX 7.84 V         78%
+RSSI -54 dBm   100 Hz
+ESC 0%    SERVO 0%
+PULSAR: CONFIG
+```
+
+El OLED tiene zonas físicas fijas de color amarillo/azul. Adaptar tipografía y paginación a 128 × 64 reales; no se ha implementado la interfaz.
+
+## 8. Control del vehículo y estados
+
+| Acción | Control definitivo |
+|---|---|
+| Aceleración / marcha atrás | Palanca izquierda, eje Y |
+| Dirección | Palanca derecha, eje X |
+| Armar | Mantener pulsador izquierdo 2 s, solo con enlace y acelerador neutro |
+| Desarmar | Pulsador derecho, inmediato |
+| Navegar | Girar encoder en ambos sentidos |
+| Seleccionar / confirmar | Pulsación corta encoder |
+| Retroceder | Pulsación larga encoder |
+| Pairing | Exclusivamente desde menú OLED, desarmado |
+
+| RGB JoyC (ambos anillos) | Estado |
+|---|---|
+| Apagado | Sin receptor conectado, fuera de búsqueda |
+| Azul intermitente | Buscando receptores / pairing |
+| Azul fijo | Conectado y desarmado |
+| Amarillo intermitente | Solicitud de armado pendiente de confirmación |
+| Verde fijo | Receptor confirma armado y enlace vigente |
+| Rojo intermitente | Pérdida de enlace/failsafe |
+
+Priorizar failsafe sobre otros estados; diferenciar arranque sin enlace de pérdida de enlace previamente establecido. No emplear RGB para avisos de batería.
+
+### Máquina de estados y seguridad
+
+```mermaid
+stateDiagram-v2
+  [*] --> Desarmado
+  Desarmado --> Pairing: menú OLED
+  Pairing --> Desarmado: selección/cancelar
+  Desarmado --> ArmadoPendiente: enlace válido + neutro + pulsación 2 s
+  ArmadoPendiente --> Armado: ACK de armado del receptor
+  ArmadoPendiente --> Desarmado: rechazo/timeout
+  Armado --> Desarmado: pulsador derecho / batería crítica
+  Armado --> Failsafe: pérdida de enlace o entrada inválida
+  Failsafe --> Desarmado: recuperación, sin rearmado automático
+```
+
+Arranque siempre desarmado. El receptor debe imponer la seguridad localmente incluso si el emisor desaparece: timeout objetivo 200 ms, ESC a estado seguro definido por su modelo y servo a posición segura calibrada. No asumir que neutro, frenado o ausencia de PWM son equivalentes en todos los ESC. No rearmar al reconectar. Ante fallo I2C, datos fuera de rango o lectura caducada, inhibir armado y detener con seguridad. Configuración y pairing solo desarmado. Calibración del ESC: confirmación específica y ruedas sin contacto con el suelo o transmisión desconectada. Comprobar que el pulsador de desarmado funciona con las guías y no depende del menú ni del refresco OLED.
+
+## 9. Menús del OLED
+
+Pantalla de inicio con estado de enlace/armado, baterías TX/RX, RSSI, frecuencia y valores de conducción. Encoder para navegar y editar; desplazamiento vertical de opciones; almacenar cambios confirmados en memoria no volátil NVS. No escribir NVS continuamente durante la conducción.
+
+| Menú | Opciones acordadas |
+|---|---|
+| Vehículo | Seleccionar vehículo; nuevo/guardar perfil; cambiar nombre; eliminar perfil |
+| Pairing / ESP-NOW | Buscar receptores; seleccionar/emparejar; receptores guardados; desvincular; canal; frecuencia de envío; estadísticas (RSSI, pérdida, RTT si se mide) |
+| Servo / dirección | Trimado; centro; límite izquierdo y derecho; inversión; EXPO; velocidad de giro |
+| ESC / motor | Potencia máxima adelante y atrás; inversión; neutro; rampas aceleración/frenado; zona muerta; calibración ESC |
+| Calibración JoyC | Calibrar joystick izquierdo/derecho; centro; zona muerta; comprobar pulsadores; monitor I2C |
+| Batería | Voltaje y nivel TX/RX; tipo de batería RX; número de celdas; calibración ADC; umbrales de aviso |
+| Sistema y seguridad | Failsafe; posición segura servo; brillo OLED y RGB; tiempo de apagado de pantalla; idioma; versión firmware; restaurar fábrica |
+
+La configuración modifica señales y límites del receptor, no garantiza poder programar parámetros internos del ESC sin su protocolo específico. Aplicar límites seguros, confirmar cambios críticos, impedir calibraciones con vehículo armado. El tiempo de failsafe configurable debe tener límites seguros. Bajar el brillo RGB para reducir consumo, sin eliminar indicadores de seguridad.
+
+Perfiles por coche: nombre, MAC, canal, identidad de receptor, parámetros ESC/servo, batería, calibración RX y versión de esquema. Ejemplo de demostración: coche 01 potencia adelante 100 %, atrás 50 %, trim +15 µs; coche 02 60 %, 30 %, trim −25 µs. No son ajustes reales de vehículos existentes.
+
+## 10. Comunicación ESP-NOW y firmware futuro
+
+| Parámetro | Propuesta |
+|---|---|
+| Radio | ESP-NOW 2,4 GHz |
+| Frecuencia mando → receptor | 100 Hz objetivo (10 ms), a medir |
+| Telemetría | Bidireccional, ritmo independiente menor; medir latencia y pérdida |
+| Pairing | Búsqueda desde OLED y selección explícita; persistir receptor por MAC/perfil |
+| Seguridad | Desarmado inicial, ACK de armado, timeout receptor objetivo 200 ms |
+| Salida receptor | Señal ESC y servo apropiada al hardware; PWM RC típico solo como ejemplo |
+
+Propuesta de implementación (pendiente): separar tareas de adquisición JoyC, control/seguridad, radio, telemetría y UI. Evitar que OLED, búsqueda o escritura NVS bloqueen el envío periódico. Tramas versionadas con tipo, identificador de sesión, contador de secuencia, aceleración, dirección, orden armar/desarmar; telemetría con ACK/estado real de armado, tensión, errores y datos de enlace. Validar emisor autorizado, formato, secuencia y antigüedad de trama. No tratar ACK de envío de radio como confirmación de armado: requiere ACK de aplicación. Usar tráfico unicast autenticado/cifrado cuando sea viable, claves por receptor, ventana de pairing explícita también en receptor, y nunca admitir comandos de control de un receptor/mandos no vinculados. Cambiar canal/frecuencia solo desarmado y verificar ambos extremos. RSSI debe proceder de metadatos de recepción y pérdida de contadores, no de números fijos.
+
+Firmware definitivo TX/RX todavía no escrito ni probado. El diagnóstico I2C incluido es solo un ejemplo para banco de pruebas, no controla el coche. Ver [diagnostico_joyc.ino](diagnostico_joyc.ino).
+
+## 11. Inventario de archivos CAD y fabricación
+
+Todos los STL están en mm. OpenSCAD es el formato fuente paramétrico original; no se ha generado STEP nativo. Convertir una malla STL a STEP no recupera los parámetros ni la geometría analítica original. Para editar, utilizar `RC_JoyC_V4.scad`.
+
+| Archivo | Cantidad a imprimir | Función |
+|---|---:|---|
+| base.stl | 1 | Trasera con soportes y puertos |
+| front.stl | 1 | Frontal y labio, orientado para impresión |
+| gate_vertical.stl | 1 | Guía aceleración |
+| gate_horizontal.stl | 1 | Guía dirección |
+| gate_vertical_wide.stl | alternativa | Guía vertical más ancha |
+| gate_horizontal_wide.stl | alternativa | Guía horizontal más ancha |
+| spacer.stl | 4 | Separador 19,5 mm |
+| spacer_short.stl | alternativa | 17 mm |
+| spacer_long.stl | alternativa | 22 mm |
+| center_cover.stl | 1 opcional | Tapa central JoyC |
+| joy_spacer.stl | 4 opcionales | Separador 5 mm de tapa |
+| joy_shim.stl | según ajuste | Arandela de 1 mm |
+| pcb_clip.stl | 4 | Clips de fijación PCB |
+| encoder_bar.stl | 2 | Bridas encoder |
+| knob.stl | 1 | Ruleta eje D |
+| gauge.stl | 1 | Galga guía/capuchón |
+| gauge_ports.stl | 1 | Galga USB, antena, interruptor |
+| joy_gauge.stl | 1 | Galga fijaciones JoyC |
+
+Otros archivos: `RECEPTOR.md` (ESC, servo y conexión propuesta del receptor), `LEEME.md` (montaje original), `VALIDACION.md` (informe digital anterior), `fitcheck.log` (resultado original CSG), cinco PNG de vistas CAD, `referencias/` (capturas y planos facilitados), `diagnostico_joyc.ino` (ejemplo de prueba), `VERIFICACION_PAQUETE.md` (comprobación de STL empaquetados). El ZIP contiene todos los archivos de esta tabla.
+
+Exportación mediante OpenSCAD:
+
+```bash
+openscad -o base.stl -D 'part="base"' RC_JoyC_V4.scad
+openscad -o front.stl -D 'part="front"' RC_JoyC_V4.scad
+openscad -o gate_vertical.stl -D 'part="gate_vertical"' RC_JoyC_V4.scad
+```
+
+El parámetro `part` permite elegir todas las piezas; para visualizar conjunto usar `assembly`, para distribución `interior` y para despiece `exploded`. Ajustar `W`, `H`, `Z`, `joy_y`, `joy_z`, `gate_width`, `gate_length`, `spacer_h`, dimensiones de puertos y posiciones de PCB. La geometría de los componentes electrónicos en las vistas es una aproximación, no CAD de fabricante. Al editar, reexportar y volver a validar las piezas afectadas.
+
+## 12. Validación y plan de pruebas
+
+La revisión V4 anterior comprobó 18 mallas cerradas, orientación coherente, volumen positivo, una componente conexa por archivo y una intersección CSG vacía de las mitades antes de la junta intencionada. Se corrigió una interferencia detectada entre refuerzo de antena y soporte de encoder. Ver [informe original](VALIDACION.md) y [verificación de empaquetado](VERIFICACION_PAQUETE.md). No equivale a prueba de ajuste real ni a validación de esfuerzos.
+
+- [ ] Medir con calibre capuchón, diámetro del eje, recorrido, altura de guía, agujeros y apoyo JoyC.
+- [ ] Imprimir las tres galgas y probar separadores/restrictores; confirmar retorno libre y pulsación en todos los puntos.
+- [ ] Medir encoder, rosca/altura, interruptor, antena, cargador, conectores USB, cableado e insertos.
+- [ ] Ensayar montaje sin batería y sin forzar; comprobar acceso a tornillos y conexiones, posibles interferencias y estabilidad mecánica.
+- [ ] Verificar batería, protección, corriente de carga, pinout JoyC, compatibilidad I2C, aislamiento de los dos USB y consumo en OFF.
+- [ ] Ajustar elevador a 5 V y probar bajo carga; verificar temperatura, picos y autonomía.
+- [ ] Escanear I2C y probar registros, ejes, pulsadores, LED y OLED. Calibrar ADC.
+- [ ] Implementar y probar firmware TX/RX, perfiles, menú y pairing autorizado.
+- [ ] Con coche sin contacto con suelo, comprobar señal neutra y límites ESC/servo, armado confirmado, desarmado inmediato y pérdida de señal/fallo I2C.
+- [ ] Probar reconexión sin rearmado, batería baja, reinicios, latencia, tasa de paquetes, alcance y coexistencia con otros mandos.
+- [ ] Validar mecánica y electrónica completa antes de conducir en zona segura.
+
+## 13. Referencias y trazabilidad
+
+- [M5Stack Hat JoyC U079](https://docs.m5stack.com/en/hat/Hat_JoyC): ficha, batería, API, ejemplos y plano. La cota de carcasa se basa en el plano aportado (no en el tamaño resumido de la ficha).
+- [Protocolo I2C oficial JoyC](https://m5stack.oss-cn-shenzhen.aliyuncs.com/resource/docs/protocol/U079/U079_I2C_PROTOCOL_EN.pdf), registros y errata señalada arriba.
+- [Ejemplo oficial Arduino JoyC](https://github.com/m5stack/M5-ProductExampleCodes/tree/master/Hat/JoyC/Arduino/JoyC).
+- [OLED de AliExpress facilitado](https://a.aliexpress.com/_EudA3t4): selección 4 pines amarillo/azul; medidas del plano aportado.
+- [Interruptor rectangular considerado en V1–V4](https://tienda.bricogeek.com/interruptores/200-interruptor-on-off-cuadrado.html): modelo final y funcionamiento permanente pendientes de confirmar.
+- [Documentación ESP-NOW de Espressif](https://docs.espressif.com/projects/esp-idf/en/stable/esp32c3/api-reference/network/esp_now.html): referencia para implementación futura.
+- Fotografías y planos del usuario archivados en `referencias/`. [Plano JoyC](referencias/JoyC_plano.jpg), [ESP32](referencias/ESP32_antena.jpg), [cargador frontal](referencias/Cargador_frontal.jpg), [cargador reverso](referencias/Cargador_trasera.jpg), [OLED](referencias/OLED_plano.jpg), [ESC](referencias/ESC_conexiones.jpg), [servo](referencias/Servo_cotas.jpg). Los precios, stock y autonomía comentados en etapas previas no se consideran verificados ni vigentes y no son requisitos del proyecto.
+
+**Conclusión:** el paquete conserva el diseño mecánico V4 y una especificación de referencia para desarrollar el mando. Es imprimible como prototipo, pero la puesta en servicio depende de las comprobaciones físicas, eléctricas y de firmware pendientes.

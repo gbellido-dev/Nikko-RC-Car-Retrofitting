@@ -1,0 +1,23 @@
+Archivo | Cerrada | Orientacion coherente | Componentes | Volumen mm3 | Dimensiones mm
+--- | --- | --- | --- | --- | ---
+base.stl | Si | Si | 1 | 66756.65 | 126.00 x 96.00 x 28.20
+center_cover.stl | Si | Si | 1 | 2736.50 | 34.40 x 52.20 x 2.40
+encoder_bar.stl | Si | Si | 1 | 438.12 | 35.40 x 5.20 x 2.50
+front.stl | Si | Si | 1 | 22132.08 | 126.00 x 96.00 x 14.00
+gate_horizontal.stl | Si | Si | 1 | 3215.73 | 46.00 x 59.00 x 5.00
+gate_horizontal_wide.stl | Si | Si | 1 | 3177.26 | 46.00 x 59.00 x 5.00
+gate_vertical.stl | Si | Si | 1 | 2341.30 | 26.00 x 59.00 x 5.00
+gate_vertical_wide.stl | Si | Si | 1 | 2369.04 | 27.50 x 59.00 x 5.00
+gauge.stl | Si | Si | 1 | 2427.98 | 68.00 x 31.00 x 2.50
+gauge_ports.stl | Si | Si | 1 | 2733.24 | 60.00 x 25.00 x 2.50
+joy_gauge.stl | Si | Si | 1 | 2089.24 | 36.00 x 46.00 x 2.00
+joy_shim.stl | Si | Si | 1 | 24.05 | 6.00 x 6.00 x 1.00
+joy_spacer.stl | Si | Si | 1 | 109.17 | 5.80 x 5.80 x 5.00
+knob.stl | Si | Si | 1 | 3027.13 | 20.00 x 20.00 x 11.00
+pcb_clip.stl | Si | Si | 1 | 77.93 | 8.10 x 5.60 x 2.10
+spacer.stl | Si | Si | 1 | 845.09 | 8.20 x 8.20 x 19.50
+spacer_long.stl | Si | Si | 1 | 953.44 | 8.20 x 8.20 x 22.00
+spacer_short.stl | Si | Si | 1 | 736.75 | 8.20 x 8.20 x 17.00
+
+Fitcheck CSG sin volumen antes de la junta: objeto vacio (ver fitcheck.log).
+Componentes electronicos: envelopes nominales; sin prueba fisica.
