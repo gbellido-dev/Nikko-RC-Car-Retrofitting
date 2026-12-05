@@ -2,7 +2,9 @@
 
 **Revisión:** 5 de diciembre de 2026 · **Estado:** componentes elegidos a partir de fichas comerciales; sin medir ni ensayar.
 
-Complementa la sección 2 del [README](README.md), donde el ESC, el servo y la batería del coche figuraban como "no definidos". Este documento recoge solo lo que muestran las capturas aportadas y las precauciones que se derivan de ello. La batería del coche sigue sin definir.
+Complementa la sección 2 del [README](README.md). Recoge lo que muestran las capturas aportadas y las precauciones que se derivan de ello.
+
+**Prototipo en funcionamiento:** el coche ya circula con este ESC, este servo y una batería de **6 × NiMH 1,2 V (7,2 V nominal, ~8,4 V recién cargada)**, dentro del rango 5–9 celdas NiMH del ESC.
 
 ## 1. ESC KYRC 40A con escobillas
 
@@ -25,7 +27,7 @@ Referencias: [especificaciones 1](referencias/ESC_especificaciones_1.jpg), [espe
 
 **Consecuencias para el proyecto**
 
-- El ESC exige como mínimo 2S LiPo (~7,4 V nominal) o 5 celdas NiMH (~6 V). La batería original del Nikko debe comprobarse frente a este rango; una celda 1S no sirve.
+- Batería del prototipo: 6 × NiMH, dentro del rango del ESC. Seleccionar el modo NiMH del ESC si tiene corte por baja tensión, para que no corte como si fuera LiPo.
 - La corriente del motor original del Nikko no está medida. Comprobar que el motor es de escobillas y medir su consumo en bloqueo antes de confiar en el margen de 40 A.
 - El modo de trabajo (con o sin marcha atrás, freno) cambia el significado de la señal neutra. El firmware del receptor no debe suponer que "sin pulso" o "1500 µs" equivalen a freno; definir el failsafe tras leer el manual (ver README §8).
 - Muchos ESC de este tipo capturan el punto neutro al encenderse. El receptor debe emitir neutro desde el arranque y el ESC encenderse con el gatillo/palanca en reposo; verificar con el manual.
@@ -58,7 +60,7 @@ Referencias: [foto](referencias/Servo_foto.jpg), [cotas](referencias/Servo_cotas
 
 ```mermaid
 flowchart LR
-  BAT[Batería coche 2–3S / 5–9 NiMH] --> ESC[ESC KYRC 40A]
+  BAT[Batería coche 6 × NiMH 7,2 V] --> ESC[ESC KYRC 40A]
   ESC --> MOT[Motor con escobillas]
   ESC -->|BEC 6 V| SERVO[Servo D1090PL]
   ESC -->|BEC 6 V| REG[Regulador 5 V o 3,3 V dedicado]
@@ -74,15 +76,15 @@ flowchart LR
 | Masa | Común entre ESC, servo y ESP32 | Un único punto de masa, cables de potencia separados de la señal |
 | Señal ESC | GPIO con LEDC a 50 Hz, 1000–2000 µs | Confirmar que el ESC acepta lógica de 3,3 V; si no, adaptador de nivel |
 | Señal servo | GPIO con LEDC a 50 Hz | Igual; los servos digitales admiten a veces más frecuencia, no usarla sin ficha |
-| Batería coche | Divisor 100 kΩ / 22 kΩ + 100 nF | 12,6 V (3S lleno) → 2,27 V en el ADC; factor 122/22 = 5,545; calibrar con multímetro |
+| Batería coche | Divisor 100 kΩ / 22 kΩ + 100 nF | 6 × NiMH a ~8,7 V máx. → 1,57 V en el ADC (admitiría hasta 3S); factor 122/22 = 5,545; calibrar con multímetro |
 
-Los pines GPIO concretos del receptor se fijarán al escribir su firmware; evitar los pines de arranque (strapping) del ESP32-C3 para las salidas PWM, de modo que el ESC no reciba pulsos espurios durante el reinicio.
+El protocolo que debe cumplir el receptor está en [firmware/README.md](../firmware/README.md#contrato-que-deberá-cumplir-el-receptor). Los pines GPIO concretos del receptor se fijarán al escribir su firmware; evitar los pines de arranque (strapping) del ESP32-C3 para las salidas PWM, de modo que el ESC no reciba pulsos espurios durante el reinicio.
 
 ## 4. Pruebas añadidas al plan (README §12)
 
 - [ ] Leer el manual del ESC: selección de modo, calibración de neutro y recorrido, comportamiento sin señal, corte por baja tensión (LiPo/NiMH).
 - [ ] Medir la tensión real del BEC en vacío y con el servo bloqueado; confirmar que el servo la tolera.
 - [ ] Identificar el regulador del SuperMini receptor y elegir su alimentación.
-- [ ] Medir consumo del motor Nikko y comprobar la batería del coche frente al rango 2–3S / 5–9 NiMH.
+- [ ] Medir consumo del motor Nikko.
 - [ ] Con las ruedas en el aire, comprobar neutro, límites y failsafe del ESC con el receptor.
 - [ ] Medir el par necesario para la dirección y diseñar el soporte del servo.

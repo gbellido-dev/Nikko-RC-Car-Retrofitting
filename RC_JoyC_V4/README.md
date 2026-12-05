@@ -38,7 +38,7 @@ La V4 sustituye los HW-504 por el módulo M5Stack JoyC disponible y el XIAO por 
 | ESP32-C3 receptor | 1 | Fuera de la carcasa; alimentación por regulador dedicado, ver [RECEPTOR.md](RECEPTOR.md) |
 | ESC KYRC 40A con escobillas | 1 | 2–3S LiPo / 5–9 NiMH, BEC 6 V (2 A etiqueta / 3 A ficha); ver [RECEPTOR.md](RECEPTOR.md) |
 | Servo digital 9 g D1090PL | 1 | 1,8 kgf·cm, 23 × 12 × 24 mm; tensión máxima por confirmar; ver [RECEPTOR.md](RECEPTOR.md) |
-| Batería del coche | 1 | Aún no definida; debe estar en el rango del ESC |
+| Batería del coche | 1 | 6 × NiMH 1,2 V (7,2 V), prototipo funcionando |
 
 No se incluye buzzer ni LEDs externos en la configuración base; se comentaron como opciones, pero se decidió dedicar el RGB del JoyC al estado de enlace y armado y mostrar batería en el OLED. No se requiere otro módulo de radio.
 
@@ -270,7 +270,7 @@ Perfiles por coche: nombre, MAC, canal, identidad de receptor, parámetros ESC/s
 
 Propuesta de implementación (pendiente): separar tareas de adquisición JoyC, control/seguridad, radio, telemetría y UI. Evitar que OLED, búsqueda o escritura NVS bloqueen el envío periódico. Tramas versionadas con tipo, identificador de sesión, contador de secuencia, aceleración, dirección, orden armar/desarmar; telemetría con ACK/estado real de armado, tensión, errores y datos de enlace. Validar emisor autorizado, formato, secuencia y antigüedad de trama. No tratar ACK de envío de radio como confirmación de armado: requiere ACK de aplicación. Usar tráfico unicast autenticado/cifrado cuando sea viable, claves por receptor, ventana de pairing explícita también en receptor, y nunca admitir comandos de control de un receptor/mandos no vinculados. Cambiar canal/frecuencia solo desarmado y verificar ambos extremos. RSSI debe proceder de metadatos de recepción y pérdida de contadores, no de números fijos.
 
-Firmware definitivo TX/RX todavía no escrito ni probado. El diagnóstico I2C incluido es solo un ejemplo para banco de pruebas, no controla el coche. Ver [diagnostico_joyc.ino](diagnostico_joyc.ino).
+Firmware del emisor v0.1 escrito en [firmware/emisor](../firmware/README.md), sin probar en hardware; receptor pendiente. El diagnóstico I2C incluido es solo un ejemplo para banco de pruebas, no controla el coche. Ver [diagnostico_joyc.ino](diagnostico_joyc.ino).
 
 ## 11. Inventario de archivos CAD y fabricación
 

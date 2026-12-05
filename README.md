@@ -9,5 +9,6 @@ Reconversión de un coche RC Nikko con electrónica moderna: emisora propia basa
 | [RC_JoyC_V4/LEEME.md](RC_JoyC_V4/LEEME.md) | Impresión y montaje mecánico |
 | `RC_JoyC_V4/*.stl`, `RC_JoyC_V4.scad` | Piezas imprimibles y fuente paramétrica OpenSCAD |
 | `RC_JoyC_V4/referencias/` | Fichas y planos de los componentes |
+| [firmware/README.md](firmware/README.md) | Firmware del emisor (PlatformIO), protocolo ESP-NOW y contrato del receptor |
 
-**Estado:** diseño mecánico V4 listo para imprimir como prototipo; electrónica y firmware TX/RX pendientes de ensayo y desarrollo.
+**Estado:** coche prototipo funcionando (6 × NiMH, ESC KYRC 40A, servo D1090PL). Mando: diseño mecánico V4 listo para imprimir como prototipo; firmware del emisor v0.1 escrito, pendiente de compilar y probar en hardware; receptor pendiente.
