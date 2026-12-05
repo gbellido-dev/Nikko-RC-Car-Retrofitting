@@ -21,3 +21,21 @@ spacer_short.stl | Si | Si | 1 | 736.75 | 8.20 x 8.20 x 17.00
 
 Fitcheck CSG sin volumen antes de la junta: objeto vacio (ver fitcheck.log).
 Componentes electronicos: envelopes nominales; sin prueba fisica.
+
+
+## Revisión V4.1 — alojamiento de batería LiPo externa (5 de diciembre de 2026)
+
+Cambios en `RC_JoyC_V4.scad`: se sustituye la bandeja auxiliar 18 × 14 por un alojamiento de batería bajo la palanca izquierda (interior 34,2 × 53,2 mm, nervios de 4 mm, pared exterior como cuarto lado). Se añaden dos postes de brida (piloto Ø1,65) y la pieza `bat_strap`, y se desplaza la guía de cable de (−22, 3) a (−15, −8). Se regeneraron `base.stl` y `bat_strap.stl` con OpenSCAD.
+
+Intersecciones CSG comprobadas (vacías = sin interferencia), con una celda de la envolvente máxima de 33 × 52 × 12 mm sobre 1 mm de espuma:
+
+| Comprobación | Resultado |
+|---|---|
+| Batería ∩ base | Vacía |
+| Batería ∩ JoyC, cargador, ESP32, OLED, encoder, interruptor (maquetas) | Vacía |
+| Batería ∩ frontal | Vacía |
+| Brida ∩ maquetas / frontal / batería | Vacía |
+| Junta base ∩ frontal (fitcheck original) | Vacía |
+| Base ∩ maquetas | Mismo contacto de apoyo que la V4.0 original (geometría idéntica), sin cambios |
+
+Holgura entre la brida (cara superior z = 18,7) y la cara inferior del PCB del JoyC (z = 23): 4,3 mm. Hay que comprobar con calibre los pines pasantes de los joysticks bajo el PCB. Las maquetas son aproximaciones, no modelos del fabricante.

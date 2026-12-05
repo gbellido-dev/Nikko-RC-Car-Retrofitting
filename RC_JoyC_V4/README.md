@@ -1,6 +1,6 @@
 # Mando RC JoyC V4 — documentación integral del proyecto
 
-**Revisión documental:** 5 de diciembre de 2026 · **CAD:** V4.0 · **Estado:** prototipo mecánico, electrónica y firmware pendientes de integración y ensayo físico.
+**Revisión documental:** 5 de diciembre de 2026 · **CAD:** V4.1 (alojamiento de batería LiPo externa) · **Estado:** prototipo mecánico, electrónica y firmware pendientes de integración y ensayo físico.
 
 ![Vista del modelo CAD](vista_assembly.png)
 
@@ -23,17 +23,16 @@ La V4 sustituye los HW-504 por el módulo M5Stack JoyC disponible y el XIAO por 
 
 | Componente | Cantidad | Selección / condición |
 |---|---:|---|
-| M5Stack Hat JoyC U079 | 1 | Reutilizar completo: dos joysticks, pulsadores, STM32, 24 LED RGB, portabatería e interruptor original |
-| Batería original del JoyC | 1 | Litio 1S, 700 mAh nominales según M5Stack; comprobar etiqueta y protección de la celda real |
+| M5Stack Hat JoyC U079 | 1 | Reutilizar: dos joysticks, pulsadores, STM32, 24 LED RGB. **Sin su celda**: se retira la batería original y el JoyC se alimenta a 5 V desde el interruptor general |
+| Batería LiPo 1S | 1 | 1000–1200 mAh, 3,7 V nominal / 4,2 V máx., **con placa de protección (PCM)**. Envolvente máxima 33 × 52 × 12 mm incluida la PCM; por ejemplo formato 103040 (10 × 30 × 40) u 803040 |
 | ESP32-C3 SuperMini | 1 | Variante con conector de antena externa; USB-C para firmware |
 | Antena 2,4 GHz y latiguillo | 1 | Conector de panel SMA/RP-SMA según unidad, no intercambiarlos sin comprobar compatibilidad |
 | Cargador y elevador LX-LCBST | 1 | USB-C exclusivamente para carga, salida ajustable a 5 V |
 | OLED SSD1306 | 1 | 0,96 pulgadas, 128 × 64, bicolor amarillo/azul, 4 pines I2C |
 | Encoder HW-040 (KY-040) | 1 | Incremental bidireccional, pulsación central, 20 pulsos/vuelta anunciados |
-| Interruptor general | 1 | ON/OFF permanente; rectangular provisional; considerar doble polo |
+| Interruptor general | 1 | ON/OFF permanente, **doble polo** (2P): polo 1 corta 5 V a las cargas, polo 2 corta el divisor de batería |
 | Resistencias 100 kΩ y 47 kΩ | 1 de cada | Divisor de tensión de batería del mando |
 | Condensador 100 nF | 1 | Filtrado ADC |
-| PCB auxiliar aislada | 1 | 18 × 14 mm reservados en CAD para divisor/distribución |
 | Tornillería M2/M3, insertos, arandelas, tuercas y cable | Según montaje | Ver [montaje mecánico](LEEME.md) |
 | ESP32-C3 receptor | 1 | Fuera de la carcasa; alimentación por regulador dedicado, ver [RECEPTOR.md](RECEPTOR.md) |
 | ESC KYRC 40A con escobillas | 1 | 2–3S LiPo / 5–9 NiMH, BEC 6 V (2 A etiqueta / 3 A ficha); ver [RECEPTOR.md](RECEPTOR.md) |
@@ -72,7 +71,7 @@ Sistema CAD: X horizontal, Y+ hacia el canto superior, Z+ hacia el frontal. Unid
 | Antena | Ø6,6; asiento reforzado de unos 3,6 | CAD, provisional |
 | USB-C (dos huecos) | 13,8 × 8, alivio exterior 16 × 9,5 | CAD, incluye espacio para clavija |
 | Abertura indicación carga | 7 × 3 | CAD, posición LED provisional; guía de luz no incluida |
-| Placa auxiliar | 18 × 14 | Espacio reservado, diseño |
+| Alojamiento batería | 34,2 × 53,2 interior, nervios de 4 mm + pared lateral; brida impresa a z = 16,3 | V4.1, sustituye a la bandeja auxiliar 18 × 14 |
 
 ### Distribución y fijaciones
 
@@ -86,14 +85,16 @@ Sistema CAD: X horizontal, Y+ hacia el canto superior, Z+ hacia el frontal. Unid
 | OLED | Cuatro postes; fijar por PCB sin presionar el cristal |
 | Encoder | Tuerca/arandela si dispone de rosca, bridas posteriores antirrotación; ruleta impresa |
 | ESP32 y cargador | Cunas independientes, dos clips por placa; evitar componentes y soldaduras |
-| Batería | Portabatería original JoyC; acceso desmontando frontal/JoyC |
+| Batería | Alojamiento bajo la palanca izquierda, junto al cargador; almohadilla de espuma adhesiva de 1 mm y brida `bat_strap.stl` con dos tornillos M2. Acceso desmontando frontal/JoyC |
 | Antena | Conector de panel roscado y arandelas |
 | Interruptor | Encaje de panel, comprobar pestañas y espesor |
 | Carcasa | Cuatro insertos M3 en frontal, piloto Ø4,2 × 5,2; tornillos desde fondo |
-| Cableado | Guías y espacio auxiliar para placa; mantener separado de palancas y tornillos |
+| Cableado | Guías de cable; divisor de batería en el propio cableado (termorretráctil) o en el interruptor; mantener separado de palancas y tornillos |
 
 ![Base](vista_base.png)
 ![Interior del frontal](vista_front_inside.png)
+
+![Alojamiento de batería V4.1, JoyC transparente](vista_bateria.png)
 
 ### Restricción de los joysticks
 
@@ -105,26 +106,31 @@ PETG, 0,20 mm de capa, cuatro perímetros, 25–35 % de relleno, cinco capas sup
 
 ## 4. Alimentación y puertos USB
 
-Se seleccionaron dos USB-C independientes en el canto inferior: CHARGE a la izquierda y PROG a la derecha (visto de frente). No utilizar el USB de programación para cargar la batería. No se ha comprobado el esquema de alimentación de la variante SuperMini ni el del JoyC; el siguiente diagrama es una arquitectura propuesta, no un cableado certificado.
+Dos USB-C independientes en el canto inferior: CHARGE a la izquierda y PROG a la derecha (visto de frente). No utilizar el USB de programación para cargar la batería.
+
+**V4.1: la celda del JoyC no se usa.** Se retira y se sustituye por una LiPo 1S externa de 1000–1200 mAh conectada al cargador. Así el interruptor general apaga **todo** el mando (ESP32, JoyC, OLED y encoder), y no solo el ESP32.
 
 ```mermaid
-flowchart TD
-  USB[USB-C CHARGE: 5 V] --> C[LX-LCBST: cargador + elevador]
-  B[Batería JoyC 1S] <--> C
-  C -->|VO regulada a 5 V| S[Interruptor general / aislamiento]
-  S --> ESP[ESP32-C3 SuperMini]
-  PROG[USB-C PROG: PC] --> ESP
-  ESP <-->|I2C a niveles compatibles| J[JoyC]
-  ESP <-->|I2C 3,3 V| O[OLED]
-  E[Encoder 3,3 V] --> ESP
-  B --> D[Divisor ADC con desconexión]
-  D --> ESP
-  ESP <-->|ESP-NOW bidireccional| RX[ESP32 receptor]
-  RX --> ESC[ESC motor]
-  RX --> SERVO[Servo dirección]
+flowchart LR
+  USB[USB-C CHARGE 5 V] --> C[LX-LCBST<br/>cargador + elevador]
+  B[LiPo 1S 1000-1200 mAh<br/>con PCM] <-->|B+ / B-<br/>siempre conectada| C
+  C -->|VO+ 5 V| S1[Interruptor polo 1]
+  S1 -->|5 V conmutado| ESP[ESP32-C3 pin 5V]
+  S1 -->|5 V conmutado| J[JoyC 5 V]
+  ESP -->|3V3| O[OLED + encoder]
+  B -->|B+| S2[Interruptor polo 2] --> D[Divisor 100k/47k] -->|GPIO0| ESP
+  PROG[USB-C PROG] --> ESP
 ```
 
-La alimentación de potencia del JoyC se definirá después de comprobar el conector, el interruptor original, el esquema y los niveles I2C. Si se reutiliza el portabatería, evitar duplicar caminos de alimentación/carga. No conectar una celda directamente al pin 3V3 del ESP32.
+**Dónde va el interruptor: en la salida de 5 V (VO+) del LX-LCBST, no entre la batería y el cargador.**
+
+- La batería debe quedar siempre unida a `B+`/`B-` del cargador. Así se carga por USB-C con el mando apagado, y la protección de la celda y del cargador siguen actuando. Cortar entre la celda y `B+` impediría cargar estando en OFF y dejaría el cargador sin celda mientras está activo.
+- Con el interruptor en VO+, en OFF quedan sin alimentación el ESP32, el JoyC, el OLED y el encoder.
+- **El segundo polo** desconecta el divisor de medida de B+. En OFF, la batería no inyecta tensión en el GPIO0 del ESP32 apagado y se elimina el consumo del divisor (~28 µA).
+- **Consumo en OFF:** el elevador del LX-LCBST sigue activo con la salida en vacío. Hay que medir la corriente de la batería con el mando apagado. Con 0,5 mA, una celda de 1200 mAh se vaciaría en unos 100 días; por eso la celda debe llevar PCM (corte por sobredescarga), o debe usarse la variante del módulo con protección contra descarga. Si el consumo resultara alto, cargar el mando antes de guardarlo mucho tiempo.
+- **Programar con el interruptor en OFF:** el USB PROG alimenta el ESP32 (y, a través del pin 5V, al JoyC y al OLED) sin juntarse con la salida del elevador. No programar con el interruptor en ON salvo que se haya comprobado que el SuperMini aísla VBUS de su pin 5V.
+- **JoyC:** retirar la celda (o desoldar sus contactos), dejar su interruptor original en ON o puentearlo, y alimentarlo por el pin de 5 V de entrada del conector HAT. Confirmar ese pin en el esquema de M5Stack antes de conectar. No dejar el cargador interno del JoyC conectado a ninguna celda.
+- **Presupuesto de potencia:** ESP32-C3 con radio (picos de unos 350 mA), 24 LED RGB a brillo reducido de un solo color, OLED y STM32 suman menos de unos 0,6 A a 5 V (≈3 W), dentro de los 5 W anunciados del elevador. Autonomía estimada del orden de 3–5 h con 1200 mAh; está por medir.
 
 ### LX-LCBST
 
@@ -132,11 +138,11 @@ Según las fotografías comerciales aportadas: entrada recomendada 5 V (rango an
 
 **Condiciones antes de conectar:**
 
-- Identificar batería, su corriente de carga admisible y protección contra sobrecarga, sobredescarga y cortocircuito. No asumir que la celda original está protegida. Los 300–350 mA son una propuesta conservadora inicial, solo si la ficha de la celda los admite y puede configurarse el cargador; 1 A no está validado para 700 mAh.
+- Usar una LiPo 1S con placa de protección (sobrecarga, sobredescarga, cortocircuito). La corriente de carga del módulo (hasta 1 A) es ≤ 1C para 1000–1200 mAh; confirmar en la ficha de la celda que admite esa corriente. A 1 A el cargador lineal disipa ~1,3 W junto a la celda: medir temperatura y, si se calienta, bajar la corriente con la resistencia de programación del módulo.
 - No puentear el punto T ni modificar protecciones sin esquema fiable. Usar una única ruta de carga y una celda en buen estado.
 - Ajustar la salida a 5 V con multímetro antes de conectar y verificar estabilidad con carga y picos del ESP32/RGB.
-- Cargar con mando apagado hasta verificar si existe power path y terminación correcta de carga. Para programar, desconectar la salida del elevador del ESP32; no conectar dos fuentes de 5 V directamente. Si se desea funcionamiento simultáneo, diseñar aislamiento/selección de fuente.
-- Comprobar que el interruptor corta efectivamente todos los consumos del mando (incluido JoyC y divisor cuando corresponda). La salida del elevador puede consumir en reposo incluso con interruptor OFF; medir.
+- Cargar con mando apagado hasta verificar si existe power path y terminación correcta de carga. Programar con el interruptor en OFF (desconecta la salida del elevador); no conectar dos fuentes de 5 V directamente.
+- Comprobar que el interruptor corta todos los consumos del mando (JoyC, ESP32, OLED, encoder y divisor). Medir la corriente de batería en OFF, que se debe al elevador en reposo.
 - Confirmar niveles I2C y pull-ups; si el JoyC opera con lógica de 5 V, emplear adaptación de nivel bidireccional. Los GPIO del ESP32 no toleran 5 V.
 - Mantener la celda y el cargador aislados de tornillos, cables pelados y calor; medir temperatura durante carga y operación antes de usar carcasa cerrada. La autonomía no está medida.
 
@@ -175,7 +181,7 @@ Lectura útil para conducir: 0x61 (aceleración) y previsiblemente 0x62 (direcci
 
 ## 7. Batería y telemetría
 
-Medir la celda antes del elevador: B+ → 100 kΩ → nodo ADC → 47 kΩ → referencia de masa compatible. Condensador 100 nF del nodo ADC a masa. El nodo va a GPIO0 con un mecanismo de desconexión que evite inyección de corriente al ESP32 apagado. Comprobar que no se puentea la protección de batería por una masa mal conectada. Tensión ADC máxima nominal a 4,2 V: 1,343 V. Factor de reconstrucción 147/47 = 3,12766. Usar lectura calibrada, atenuación adecuada (12 dB como punto de partida), filtrado y calibración con multímetro.
+Medir la celda antes del elevador: B+ → 100 kΩ → nodo ADC → 47 kΩ → referencia de masa compatible. Condensador 100 nF del nodo ADC a masa. El nodo va a GPIO0; el segundo polo del interruptor general desconecta el divisor de B+ con el mando apagado, para que no inyecte corriente al ESP32 apagado. Comprobar que no se puentea la protección de batería por una masa mal conectada. Tensión ADC máxima nominal a 4,2 V: 1,343 V. Factor de reconstrucción 147/47 = 3,12766. Usar lectura calibrada, atenuación adecuada (12 dB como punto de partida), filtrado y calibración con multímetro.
 
 ```text
 Vbat = Vadc × (100 + 47) / 47
@@ -278,7 +284,8 @@ Todos los STL están en mm. OpenSCAD es el formato fuente paramétrico original;
 
 | Archivo | Cantidad a imprimir | Función |
 |---|---:|---|
-| base.stl | 1 | Trasera con soportes y puertos |
+| base.stl | 1 | Trasera con soportes, puertos y alojamiento de batería (V4.1) |
+| bat_strap.stl | 1 | Brida de batería, dos M2 en los postes del alojamiento (V4.1) |
 | front.stl | 1 | Frontal y labio, orientado para impresión |
 | gate_vertical.stl | 1 | Guía aceleración |
 | gate_horizontal.stl | 1 | Guía dirección |

@@ -1,4 +1,4 @@
-// RC JoyC V4.0 - mm. Parametric prototype. Y+ = top; Z+ = front.
+// RC JoyC V4.1 - mm. Parametric prototype. Y+ = top; Z+ = front.
 part="assembly";
 $fn=48;
 W=126; H=96; R=10; wall=2.5; floor_t=2.8; Z=31; face=2.8; seam=Z-face; eps=.05;
@@ -10,7 +10,10 @@ charger_x=-37; charger_w=23.5; charger_l=19; charger_y=-35.6; charger_usb_offset
 esp_x=37; esp_w=18; esp_l=22.52; esp_y=-33.84; usb_z=8.4; usb_w=13.8; usb_h=8;
 pcb_z=5.7; pcb_t=1.6; clip_y_ch=-35.6; clip_y_esp=-34;
 switch_x=-36; switch_z=15.5; switch_w=19.6; switch_h=13.2; ant_x=44; ant_z=13; ant_d=6.6;
-case_x=55; case_y=37; join_z=23; insert_d=4.2; insert_depth=5.2;
+case_x=55; case_y=37;
+// V4.1: external 1S LiPo replaces the JoyC cell. Max envelope incl. protection PCB and wire bend.
+bat_w=33; bat_l=52; bat_t=12; bat_x=-39.3; bat_y=3.5; bat_clear=.6; bat_pad=1; bat_rib_h=4;
+bat_post_x=[-59.2,-19.4]; bat_post_d=5.6; strap_th=2.4; strap_w=7; strap_z=floor_t+bat_pad+bat_t+.5; join_z=23; insert_d=4.2; insert_depth=5.2;
 module rr(w,h,r){offset(r=r)square([w-2*r,h-2*r],center=true);}
 module outline(i=0){rr(W-2*i,H-2*i,max(1,R-i));}
 module slab(w,h,r,t){linear_extrude(t)rr(w,h,r);}
@@ -32,6 +35,15 @@ module pcb_cradle(x,y,w,l,cy){
  }
 }
 module cable_saddle(x,y,rot=0){at(x,y,floor_t-eps)rotate([0,0,rot])for(s=[-1,1])box(s*3,0,0,1.7,7,4.2);}
+// Battery bay under the left joystick, beside the charger: three low ribs (outer wall is
+// the fourth side) and two posts for the printed strap. Cell on foam/double-sided pad.
+module battery_bay(){
+ iw=bat_w+2*bat_clear; il=bat_l+2*bat_clear; rb=1.6;
+ box(bat_x+iw/2+rb/2,bat_y,floor_t-eps,rb,il+2*rb,bat_rib_h+eps);
+ for(s=[-1,1])box(bat_x-2,bat_y+s*(il/2+rb/2),floor_t-eps,iw+4,rb,bat_rib_h+eps);
+ for(x=bat_post_x)cyl(x,bat_y,floor_t-eps,bat_post_d,strap_z-floor_t+eps);
+}
+module bat_strap(){p=bat_post_x[1]-bat_post_x[0];difference(){hull(){for(x=[0,p])cyl(x,0,0,strap_w,strap_th);}for(x=[0,p])cyl(x,0,-eps,2.4,strap_th+2*eps);}}
 module base(){difference(){union(){
  difference(){linear_extrude(seam)outline();at(0,0,floor_t)linear_extrude(seam-floor_t+eps)outline(wall);}
  case_xy()at(0,0,floor_t-eps)cylinder(d=8.4,h=join_z-floor_t+eps);
@@ -40,13 +52,12 @@ module base(){difference(){union(){
  pcb_cradle(esp_x,esp_y,esp_w,esp_l,clip_y_esp);
  // Top antenna seat: 3.6 mm total wall, no long bulkhead sleeve.
  box(ant_x,H/2-wall-.45,ant_z-6,10.5,1.3,12);
- // Small auxiliary PCB tray: 18x14, under upper left empty area; clip/strap slots.
- for(s=[-1,1])box(-34+s*9.5,22,floor_t-eps,1.8,14,4.5);
- for(s=[-1,1])box(-34,22+s*7.5,floor_t-eps,15,1.8,4.5);
- cable_saddle(-22,3);cable_saddle(22,3);cable_saddle(4,27,90);
+ battery_bay();
+ cable_saddle(-15,-8);cable_saddle(22,3);cable_saddle(4,27,90);
  }
  case_xy(){at(0,0,-eps)cylinder(d=3.5,h=join_z+2*eps);at(0,0,-eps)cylinder(d=6.6,h=2.05);}
  joy_mounts()at(0,0,joy_z-7)cylinder(d=joy_hole_d,h=7+eps);
+ for(x=bat_post_x)cyl(x,bat_y,strap_z-7,1.65,7+eps);
  for(s=[-1,1]){
   cyl(charger_x+s*(charger_w/2+2.9),clip_y_ch,pcb_z+pcb_t-5,1.7,5+eps);
   cyl(esp_x+s*(esp_w/2+2.9),clip_y_esp,pcb_z+pcb_t-5,1.7,5+eps);
@@ -113,9 +124,10 @@ module joy_mock(){color("#1c634b")at(0,joy_y,joy_z)linear_extrude(4.5)joy_profil
 module pcb_mock(x,y,w,l,usb_dx=0,kind=0){color("#24654f")box(x,y,pcb_z,w,l,pcb_t);color("#b9bfc2")box(x+usb_dx,y-l/2+2,pcb_z+pcb_t,9,7,3.2);color("#32363c")box(x,y+3,pcb_z+pcb_t,kind==0?10:12,10,kind==0?4.7:2.5);}
 module oled_mock(){color("#176b83")box(oled_x,oled_y,oled_post_z-1.5,27.5,27.8,1.5);color("#151b22")box(oled_x,oled_y+2,oled_post_z,26.7,19.26,2.2);color("#35a8ce")box(oled_x,oled_y+oled_window_dy,oled_post_z+2.2,21.744,10.864,.1);}
 module enc_mock(){color("#255c46")box(enc_pcb_x,enc_y,enc_clip_z,24,20,1.6);color("#a6a7a5")box(enc_x,enc_y,enc_clip_z+1.6,12,12,8);color("#999999")cyl(enc_x,enc_y,enc_clip_z+9.6,7,8);color("#b2b4b6")cyl(enc_x,enc_y,enc_clip_z+17.6,6,9);}
-module hardware(){joy_mock();pcb_mock(charger_x,charger_y,charger_w,charger_l,charger_usb_offset);pcb_mock(esp_x,esp_y,esp_w,esp_l,0,1);oled_mock();enc_mock();color("#1c1c1c")box(switch_x,H/2-8,switch_z-6,19,16,12);color("#c6a24e")at(ant_x,H/2-7,ant_z)rotate([-90,0,0])cylinder(d=6,h=11);}
+module hardware(){joy_mock();pcb_mock(charger_x,charger_y,charger_w,charger_l,charger_usb_offset);pcb_mock(esp_x,esp_y,esp_w,esp_l,0,1);oled_mock();enc_mock();color("#1c1c1c")box(switch_x,H/2-8,switch_z-6,19,16,12);color("#c6a24e")at(ant_x,H/2-7,ant_z)rotate([-90,0,0])cylinder(d=6,h=11);bat_mock();}
+module bat_mock(){color("#c9c9c9")box(bat_x,bat_y,floor_t+bat_pad,bat_w,bat_l,bat_t);color("#2b6fb3")box(bat_x,bat_y-bat_l/2+2.5,floor_t+bat_pad,bat_w-2,5,bat_t*.6);color("#1976ba")at(bat_post_x[0],bat_y,strap_z)bat_strap();}
 module gates(){for(i=[0,1]){x=i==0?-33:33;for(s=[-1,1])color("#525b64")at(x,joy_y+s*gate_spacing/2,Z)spacer();color("#1976ba")at(x,joy_y,Z+spacer_h)gate(i*90);}}
 module assembly(){color("#353c45")base();hardware();color("#4d5662")front_assembled();gates();color("#4d5662")at(0,joy_y,32.5)center_cover();color("#1976ba")at(enc_x,enc_y,Z+5.5)knob();color("#25282d")at(ant_x,H/2+3,ant_z)rotate([-90,0,0])cylinder(d=9,h=60);}
 module interior(){color("#4d5662")base();hardware();}
 module exploded(){color("#4d5662")base();hardware();color("#6b7681")at(0,0,40)front_assembled();at(0,0,40)gates();color("#1976ba")at(enc_x,enc_y,Z+41)knob();}
-if(part=="base")base();else if(part=="front")front_print();else if(part=="gate_vertical")gate(0);else if(part=="gate_horizontal")gate(90);else if(part=="gate_vertical_wide")gate(0,20.5);else if(part=="gate_horizontal_wide")gate(90,20.5);else if(part=="spacer")spacer();else if(part=="spacer_short")spacer(17);else if(part=="spacer_long")spacer(22);else if(part=="pcb_clip")pcb_clip();else if(part=="encoder_bar")enc_bar();else if(part=="knob")knob();else if(part=="joy_shim")joy_shim();else if(part=="center_cover")center_cover();else if(part=="joy_spacer")joy_spacer();else if(part=="joy_gauge")joy_gauge();else if(part=="gauge")gauge();else if(part=="gauge_ports")gauge_ports();else if(part=="interior")interior();else if(part=="front_inside")front_print();else if(part=="exploded")exploded();else if(part=="fitcheck")intersection(){base();front_assembled();box(0,0,-1,W+2,H+2,seam+.98);}else assembly();
+if(part=="base")base();else if(part=="front")front_print();else if(part=="gate_vertical")gate(0);else if(part=="gate_horizontal")gate(90);else if(part=="gate_vertical_wide")gate(0,20.5);else if(part=="gate_horizontal_wide")gate(90,20.5);else if(part=="spacer")spacer();else if(part=="spacer_short")spacer(17);else if(part=="spacer_long")spacer(22);else if(part=="pcb_clip")pcb_clip();else if(part=="encoder_bar")enc_bar();else if(part=="knob")knob();else if(part=="joy_shim")joy_shim();else if(part=="center_cover")center_cover();else if(part=="joy_spacer")joy_spacer();else if(part=="bat_strap")bat_strap();else if(part=="joy_gauge")joy_gauge();else if(part=="gauge")gauge();else if(part=="gauge_ports")gauge_ports();else if(part=="interior")interior();else if(part=="front_inside")front_print();else if(part=="exploded")exploded();else if(part=="fitcheck")intersection(){base();front_assembled();box(0,0,-1,W+2,H+2,seam+.98);}else assembly();

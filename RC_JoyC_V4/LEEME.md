@@ -6,7 +6,8 @@ Dimensiones del cuerpo: 126 x 96 x 31 mm. No incluyen antena, palancas, guias ni
 
 | Archivo | Cantidad | Notas |
 |---|---:|---|
-| base.stl | 1 | Fondo, paredes, cuatro postes JoyC, soportes USB, soporte PCB auxiliar, cableado |
+| base.stl | 1 | Fondo, paredes, cuatro postes JoyC, soportes USB, alojamiento de bateria LiPo (V4.1), cableado |
+| bat_strap.stl | 1 | Brida de bateria; dos tornillos M2 autorroscantes en los postes del alojamiento |
 | front.stl | 1 | Frontal, ventana OLED, fijaciones encoder, labio de cierre. Ya orientado cara exterior abajo |
 | gate_vertical.stl | 1 | Izquierda, acelerador; ranura nominal 19 x 39 |
 | gate_horizontal.stl | 1 | Derecha, direccion; ranura nominal 19 x 39 |
@@ -26,7 +27,8 @@ Dimensiones del cuerpo: 126 x 96 x 31 mm. No incluyen antena, palancas, guias ni
 ## Montaje y comprobaciones
 
 1. Imprimir primero las galgas. Verificar los cuatro agujeros JoyC, capuchon, altura disponible, recorrido permitido y pulsacion central. Probar sin forzar; el capuchon debe volver al centro sin atascarse. La guia actua sobre el capuchon, no sobre el eje; es desmontable. Elegir ancho/altura o adaptar gate_width, gate_length, spacer_h en OpenSCAD. El recorrido teorico de la guia de 39 mm con capuchon de 16.5 mm es +/-11.25 mm, no se ha medido el recorrido real del JoyC. No conducir si se atasca o limita indebidamente el retorno.
-2. Colocar cargador a la izquierda y ESP32 a la derecha (visto desde el frontal), USB hacia Y-. Verificar offset lateral real del USB del cargador: estimado +5.5 mm; los puertos de la pared son 13.8 x 8 mm para conector y cable. Reposicionar si no se alinea. Ajustar con pequenas arandelas de apoyo si cambia altura de conector. No sujetar las PCB sobre componentes ni almohadillas de soldadura; emplear clips aislantes.
+2. Bateria (V4.1): LiPo 1S 1000-1200 mAh con PCM, envolvente max. 33 x 52 x 12 mm, bajo la palanca izquierda con los cables hacia el cargador (Y-). Espuma adhesiva de 1 mm en el fondo; brida impresa encima con dos M2. Si la celda es mas fina de 12 mm, suplementar con espuma bajo la brida. Retirar la celda original del JoyC.
+2b. Colocar cargador a la izquierda y ESP32 a la derecha (visto desde el frontal), USB hacia Y-. Verificar offset lateral real del USB del cargador: estimado +5.5 mm; los puertos de la pared son 13.8 x 8 mm para conector y cable. Reposicionar si no se alinea. Ajustar con pequenas arandelas de apoyo si cambia altura de conector. No sujetar las PCB sobre componentes ni almohadillas de soldadura; emplear clips aislantes.
 3. Montar JoyC en cuatro postes a z=23 mm con tornillos M2 provisionales (piloto 1.65). La posicion de agujeros se ha tomado del plano: x +/-14, y relativo +23.5/-14.5. Diametro de agujero real y superficie de apoyo pendientes. El hueco central deja la bateria en su portabateria original. La tapa central opcional se fija con los mismos cuatro tornillos y cuatro separadores de 5 mm, solo si no presiona conector, interruptor, soldaduras o PCB. La tapa no sella completamente el conector. No forzar los tornillos; si los agujeros no coinciden, ajustar parametros. Bateria accesible desmontando frontal/JoyC.
 4. Fijar OLED desde dentro con cuatro M2 (PCB 27.5 x 27.8, paso 23.5 x 23.8, agujeros nominales 2 mm). Ventana 24.2 x 13.3 desplazada 2.098 mm hacia arriba respecto al centro PCB. Ajustar longitud de los tornillos para no atravesar el frontal ni tocar cristal. Usar apoyo sobre PCB, no panel de vidrio.
 5. Encoder HW-040: PCB 24 x 20, hueco 7.6 mm provisional. Usar arandela/tuerca si existe rosca y, si hace falta, bridas posteriores. Altura de PCB y eje no confirmada. La ruleta tiene hueco D provisional; comprobar que no impide pulsar.
@@ -37,7 +39,7 @@ Dimensiones del cuerpo: 126 x 96 x 31 mm. No incluyen antena, palancas, guias ni
 ## Seguridad electrica (no es un esquema validado)
 
 - Una sola bateria y un solo cargador activo. Confirmar proteccion de la celda original, corriente de carga admisible y pinout del JoyC. No puentear T sin documentacion. Ajustar salida LX-LCBST a 5 V con multimetro antes de conectar, verificar bajo carga. No alimentar el ESP por USB de firmware y elevador simultaneamente sin aislamiento. Interruptor en salida regulada, mando apagado al programar/cargar hasta verificar topologia de alimentacion. El interruptor original del JoyC puede necesitar adaptacion para que el apagado sea efectivo; no se ha verificado su circuito.
-- Medicion de bateria antes de elevador; placa auxiliar 18 x 14 mm para divisor y cableado (medidas elegidas). Aislar contra cortocircuitos y evitar descarga/inyeccion al GPIO con equipo apagado. Carga con mando apagado si no hay power path. LED RGB solo pairing/armado; bateria en OLED. No se incluye firmware.
+- Interruptor general de doble polo en la salida VO+ del LX-LCBST (polo 1: 5 V a ESP32 y JoyC; polo 2: B+ al divisor). La bateria queda siempre conectada al cargador. Divisor 100k/47k en el cableado con termorretractil (la bandeja auxiliar 18 x 14 se ha eliminado en V4.1). Aislar contra cortocircuitos y evitar descarga/inyeccion al GPIO con equipo apagado. Carga con mando apagado si no hay power path. LED RGB solo pairing/armado; bateria en OLED. No se incluye firmware.
 
 ## Validacion digital
 
