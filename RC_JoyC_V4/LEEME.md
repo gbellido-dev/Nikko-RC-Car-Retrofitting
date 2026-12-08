@@ -1,6 +1,6 @@
 # Mando RC JoyC V4.0 - prototipo mecanico
 
-Dimensiones del cuerpo (V4.4): 126 x 96 x 55.5 mm con la tapa cerrada. No incluyen antena, capuchones (~1.5 mm) ni ruleta. Coordenadas de montaje: X izquierda/derecha, Y+ canto superior, Z+ frontal. El JoyC queda completamente cubierto por la tapa; solo asoman los capuchones por las ranuras. Los componentes de las vistas son aproximaciones dimensionales, no modelos CAD oficiales. No se ha realizado un montaje fisico.
+Dimensiones del cuerpo (V4.5): 126 x 96 x 47.5 mm con la tapa cerrada. No incluyen antena, palancas (+18.3 mm) ni ruleta. Coordenadas de montaje: X izquierda/derecha, Y+ canto superior, Z+ frontal. El JoyC queda completamente cubierto por la tapa; solo asoman los capuchones por las ranuras. Los componentes de las vistas son aproximaciones dimensionales, no modelos CAD oficiales. No se ha realizado un montaje fisico.
 
 ## Piezas a imprimir (STL, mm)
 
@@ -12,16 +12,17 @@ Dimensiones del cuerpo (V4.4): 126 x 96 x 55.5 mm con la tapa cerrada. No incluy
 | joy_shim.stl | segun ajuste | Arandela de 1 mm, para adaptar apoyo JoyC; no apilar sin revisar altura del capuchon en la ranura |
 | pcb_clip.stl | 4 | Dos clips por placa USB; girar lengueta hacia borde de PCB. Evitar soldaduras |
 | knob.stl | 1 | Ruleta para eje D nominal 6 mm; ajuste provisional |
+| lever.stl | 2 | V4.5: palanca a presion sobre el capuchon del JoyC; la ranura de la tapa actua sobre su falda. Seta en la cama |
 | gauge.stl | 1 | Galga para estimar diametro de capuchon, 17.5, 19, 20.5 mm |
 | gauge_ports.stl | 1 | Galga interruptor, antena y USB-C |
 | joy_gauge.stl | 1 | Galga de separacion 28 x 38 mm, medir antes de fabricar base |
 
 ## Montaje y comprobaciones
 
-1. Imprimir primero las galgas. Verificar los cuatro agujeros JoyC, capuchon, altura disponible, recorrido permitido y pulsacion central. Probar sin forzar; el capuchon debe volver al centro sin atascarse. La ranura de la tapa actua sobre el capuchon, no sobre el eje. Elegir ancho/altura o adaptar gate_width, gate_length, top_z en OpenSCAD. El recorrido teorico de la guia de 39 mm con capuchon de 16.5 mm es +/-11.25 mm, no se ha medido el recorrido real del JoyC. No conducir si se atasca o limita indebidamente el retorno.
+1. Imprimir primero las galgas. Verificar los cuatro agujeros JoyC, capuchon, altura disponible, recorrido permitido y pulsacion central. Probar sin forzar; el capuchon debe volver al centro sin atascarse. Medir el capuchon y ajustar lever_fit_d antes de imprimir las palancas. La ranura de la tapa actua sobre la falda de la palanca (Ø19.4), no sobre el eje. Elegir ancho/altura o adaptar gate_width, gate_length, top_z en OpenSCAD. El recorrido teorico de la ranura de 41.9 mm con falda de 19.4 mm es +/-11.25 mm, no se ha medido el recorrido real del JoyC. No conducir si se atasca o limita indebidamente el retorno.
 2. Bateria (V4.2): LiPo 603450 1200 mAh (52 x 35 x 6 mm) con PCM, bajo la palanca izquierda con el extremo de los cables hacia el cargador (Y-), saliendo por la ranura de 14 mm del nervio. Espuma adhesiva de 1 mm en el fondo y 1 mm encima; brida impresa: meter la lengueta bajo el gancho de la pared izquierda y atornillar el otro extremo con un M2. Retirar la celda original del JoyC.
 2b. Colocar cargador a la izquierda y ESP32 a la derecha (visto desde el frontal), USB hacia Y-. Verificar offset lateral real del USB del cargador: estimado +5.5 mm; los puertos de la pared son 13.8 x 8 mm para conector y cable. Reposicionar si no se alinea. Ajustar con pequenas arandelas de apoyo si cambia altura de conector. No sujetar las PCB sobre componentes ni almohadillas de soldadura; emplear clips aislantes.
-3. Montar JoyC en cuatro postes a z=23 mm con tornillos M2 provisionales (piloto 1.65). La posicion de agujeros se ha tomado del plano: x +/-14, y relativo +23.5/-14.5. Diametro de agujero real y superficie de apoyo pendientes. Sin su celda original. No forzar los tornillos; si los agujeros no coinciden, ajustar parametros. Bateria accesible desmontando tapa/JoyC.
+3. Montar JoyC en cuatro postes a z=18 mm (V4.5; el portapilas del JoyC queda a 0.1 mm del suelo) con tornillos M2 provisionales (piloto 1.65). La posicion de agujeros se ha tomado del plano: x +/-14, y relativo +23.5/-14.5. Diametro de agujero real y superficie de apoyo pendientes. Sin su celda original. No forzar los tornillos; si los agujeros no coinciden, ajustar parametros. Bateria accesible desmontando tapa/JoyC.
 4. Fijar OLED desde dentro de la tapa con cuatro M2 (PCB 27.5 x 27.8, paso 23.5 x 23.8, agujeros nominales 2 mm). Ventana 24.2 x 13.3 desplazada 2.098 mm hacia arriba respecto al centro PCB. Ajustar longitud de los tornillos para no atravesar el frontal ni tocar cristal. Los postes llevan un rebaje para no apoyar en el cristal.
 5. Encoder HW-040: pasar el casquillo roscado por el taladro de 7.6 mm desde dentro y apretar con la tuerca y arandela que trae; el cuerpo queda apoyado en la cara interior de la tapa y la PCB colgando detras. Comprobar que la ruleta no impide pulsar.
 6. Montar antena en orificio 6.6 mm (pared reforzada ~3.6), tuerca exterior/interior segun conector. Probar longitud de rosca. Interruptor de palanca MTS-202 en taladro 6.4 mm (V4.2), tuerca por fuera; verificar con gauge_ports. Apertura auxiliar 7 x 3 junto a CHARGE para observar LED mediante guia de luz opcional; posicion LED sin verificar. No hay guia de luz incluida.

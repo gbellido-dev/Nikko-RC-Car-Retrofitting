@@ -1,6 +1,6 @@
 # Mando RC JoyC V4 — documentación integral del proyecto
 
-**Revisión documental:** 8 de diciembre de 2026 · **CAD:** V4.4 (tapa superior cerrada tipo Nikko con los limitadores integrados) · **Estado:** prototipo mecánico, electrónica y firmware pendientes de integración y ensayo físico.
+**Revisión documental:** 8 de diciembre de 2026 · **CAD:** V4.5 (caja cerrada tipo Nikko de 47,5 mm, limitadores en la tapa, palancas impresas) · **Estado:** prototipo mecánico, electrónica y firmware pendientes de integración y ensayo físico.
 
 ![Vista del modelo CAD](vista_assembly.png)
 
@@ -47,7 +47,7 @@ Sistema CAD: X horizontal, Y+ hacia el canto superior, Z+ hacia el frontal. Unid
 
 | Elemento | Cota | Procedencia / estado |
 |---|---|---|
-| Cuerpo | 126 × 96 × 55,5 (base 28,2 + tapa 27,3); capuchones sobresalen ≈1,5 | V4.4 |
+| Cuerpo | 126 × 96 × 47,5 (base 28,2 + tapa 19,3); las palancas sobresalen 18,3 | V4.5 |
 | Pared / suelo / tapa (zona de ranuras) | 2,5 / 2,8 / 2,8 (5) | CAD; chaflán superior 3 |
 | Radio de esquinas | 10 | CAD |
 | Holgura nominal del labio | 0,35 por lado | CAD |
@@ -56,7 +56,7 @@ Sistema CAD: X horizontal, Y+ hacia el canto superior, Z+ hacia el frontal. Unid
 | Diámetro exterior de cada joystick | 40 | Plano JoyC |
 | Fijaciones JoyC | 28 × 38, fila superior a 5 del borde | Plano; diámetro real por medir |
 | Altura frontal JoyC respecto a su base | 34 | Plano |
-| Altura de apoyo JoyC en carcasa | Z = 23 | CAD, provisional |
+| Altura de apoyo JoyC en carcasa | Z = 18 (portapilas del JoyC a 0,1 del suelo; 4,3 sobre la brida de batería) | V4.5, provisional |
 | ESP32 | 22,52 × 18 | Medida facilitada; altura y conector por verificar |
 | LX-LCBST | 23,5 × 19 | Cota comercial provisional; orientación y posición USB estimadas |
 | OLED PCB | 27,5 × 27,8 | Plano aportado |
@@ -98,10 +98,11 @@ Sistema CAD: X horizontal, Y+ hacia el canto superior, Z+ hacia el frontal. Unid
 
 ### Restricción de los joysticks
 
-Se conservan los mecanismos y pulsadores del JoyC. **V4.4:** la tapa superior es una caja cerrada (estilo Nikko) que cubre toda la electrónica, y las ranuras limitadoras están talladas en la propia tapa. Alrededor de cada ranura la tapa engrosa a 5 mm por dentro, con la misma geometría que el antiguo `gate_deck` (cara inferior a z = 50,5, superior a 55,5). Desaparecen `gate_deck`, `center_cover`, columnas y tornillos M3×8. Los anillos RGB del JoyC quedan casi tapados: solo se ve luz por los extremos de las ranuras.
+Se conservan los mecanismos y pulsadores del JoyC. **V4.4:** la tapa superior es una caja cerrada (estilo Nikko) que cubre toda la electrónica, y las ranuras limitadoras están talladas en la propia tapa. Alrededor de cada ranura la tapa engrosa a 5 mm por dentro, con la misma geometría que el antiguo `gate_deck` (V4.5: cara inferior a z = 42,5, superior a 47,5, justo bajo el capuchón). Desaparecen `gate_deck`, `center_cover`, columnas y tornillos M3×8. Los anillos RGB del JoyC quedan casi tapados: solo se ve luz por los extremos de las ranuras.
 
-- Los limitadores actúan sobre el capuchón, no sobre el eje: izquierdo vertical y derecho horizontal. Ranura nominal 19 × 39 mm, espesor 5 mm, con chaflanes en ambas caras.
-- La altura de la tapa (`top_z`) y el ancho de ranura (`gate_width`) son parámetros. Para ajustes finos de altura, arandelas `joy_shim` bajo el JoyC (cada una sube el capuchón 1 mm respecto a la ranura).
+- **V4.5, palancas impresas (`lever.stl`, ×2):** una copa que se encaja a presión sobre el capuchón del JoyC (Ø interior 16,65, parámetro `lever_fit_d`), con una falda de 5 mm por debajo del capuchón, vástago Ø7,5 y seta Ø13. La ranura actúa sobre la falda (Ø19,4). Dan el aspecto de palanca Nikko y permiten bajar la caja: la cúpula del JoyC impedía bajar la tapa si el tope seguía siendo el capuchón.
+- Izquierda vertical, derecha horizontal. Ranura nominal 21,9 × 41,9 mm (holgura lateral 1,25 por lado, ≈±7° en el eje bloqueado), espesor 5 mm, con chaflanes en ambas caras.
+- La altura de la tapa (`top_z`) y el ancho de ranura (`gate_width`) son parámetros. Para ajustes finos de altura, arandelas `joy_shim` bajo el JoyC (cada una sube la falda de la palanca 1 mm en la ranura; hay 4,5 mm de solape). Medir el capuchón real con `gauge.stl` antes de imprimir las palancas; si quedan flojas, una gota de pegamento o cinta fina.
 - El diámetro del capuchón de 16,5 mm usado en CAD es una hipótesis, y la carrera teórica de ±11,25 mm no es una medida real. Medir con `gauge.stl` antes de imprimir y comprobar altura, bloqueo del movimiento diagonal, retorno y pulsación en todo el recorrido. Los ejes no usados se ignoran también por software.
 
 ### Impresión y montaje
@@ -302,12 +303,13 @@ Todos los STL están en mm. OpenSCAD es el formato fuente paramétrico original;
 | bat_strap.stl | 1 | Brida de batería: lengüeta bajo el gancho de la pared + un M2 (V4.4) |
 | pcb_clip.stl | 4 | Clips de fijación de las placas USB |
 | knob.stl | 1 | Ruleta eje D |
+| lever.stl | 2 | Palanca que se encaja sobre cada capuchón del JoyC (V4.5); imprime con la seta en la cama, sin soportes |
 | joy_shim.stl | según ajuste | Arandela de 1 mm para el apoyo del JoyC |
 | gauge.stl | 1 | Galga guía/capuchón |
 | gauge_ports.stl | 1 | Galga USB, antena, interruptor |
 | joy_gauge.stl | 1 | Galga fijaciones JoyC |
 
-**Piezas de montaje: de 21 (V4.2) a 8 (V4.4):** base, tapa, ruleta, brida y 4 clips (+ `joy_shim` si hace falta). La tapa absorbe limitadores, columnas, puente y tapa central. Las galgas son piezas de prueba, no de montaje.
+**Piezas de montaje: de 21 (V4.2) a 10 (V4.5):** base, tapa, 2 palancas, ruleta, brida y 4 clips (+ `joy_shim` si hace falta). La tapa absorbe limitadores, columnas, puente y tapa central. Las galgas son piezas de prueba, no de montaje.
 
 Otros archivos: `RECEPTOR.md` (ESC, servo y conexión propuesta del receptor), `LEEME.md` (montaje original), `VALIDACION.md` (informe digital anterior), `fitcheck.log` (resultado original CSG), cinco PNG de vistas CAD, `referencias/` (capturas y planos facilitados), `diagnostico_joyc.ino` (ejemplo de prueba), `VERIFICACION_PAQUETE.md` (comprobación de STL empaquetados). El ZIP contiene todos los archivos de esta tabla.
 

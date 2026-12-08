@@ -97,3 +97,23 @@ Regenerados `front.stl`, `gate_deck.stl` y `center_cover.stl`, y las vistas de c
 | Brida ∩ base | Vacía |
 
 Regenerados `front.stl`, `base.stl`, `bat_strap.stl` y las vistas. Eliminados `gate_deck.stl`, `center_cover.stl` y `vista_gate_deck.png`.
+
+## Revisión V4.5 — caja más baja y palancas (8 de diciembre de 2026)
+
+- JoyC bajado de z = 23 a z = 18: su portapilas queda a 0,1 mm del suelo y el PCB a 4,3 mm sobre la brida de batería. Guía de cable desplazada a (−14,5, −16) para no tocar el portapilas.
+- Tapa bajada 8 mm: `top_z = joy_z + 29,5` = 47,5. Caja 126 × 96 × 47,5 (antes 55,5).
+- Nuevas palancas `lever.stl` (×2) encajadas sobre los capuchones; la ranura (21,9 × 41,9) actúa sobre su falda Ø19,4, 4,5 mm de solape.
+- Pantalla y encoder bajan con la tapa (parámetros derivados).
+
+| Comprobación (intersección CSG) | Resultado |
+|---|---|
+| Tapa ∩ maquetas (JoyC, placas, encoder, interruptor, batería, antena) | Vacía |
+| Tapa ∩ OLED | Solo contacto plano (postes sobre el PCB, z = 41) |
+| Tapa ∩ ruleta / palancas en reposo | Vacía |
+| Palanca + palo inclinados ±25° en su eje libre (izq. y der.) | Vacía |
+| Palanca izq. inclinada 4° en el eje bloqueado | Vacía; a 10° toca la ranura (el tope funciona) |
+| JoyC ∩ base | Solo contacto plano (PCB sobre los postes, z = 18) |
+| JoyC ∩ batería, cargador, ESP32, interruptor | Vacía |
+| Junta base ∩ tapa | Solo contacto plano en z = 28,2 |
+
+Regenerados `front.stl`, `base.stl`, `lever.stl` (nuevo) y las vistas; nueva `vista_lateral.png`. Mallas cerradas, orientación coherente, una componente.

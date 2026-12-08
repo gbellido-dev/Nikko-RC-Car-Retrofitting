@@ -1,12 +1,16 @@
-// RC JoyC V4.4 - mm. Parametric prototype. Y+ = top; Z+ = front.
+// RC JoyC V4.5 - mm. Parametric prototype. Y+ = top; Z+ = front.
 part="assembly";
 $fn=48;
 W=126; H=96; R=10; wall=2.5; floor_t=2.8; Z=31; face=2.8; seam=Z-face; eps=.05;
-joy_y=-12.5; joy_z=23; joy_clear=.65; joy_mount_pitch_x=28; joy_mount_pitch_y=38; joy_hole_d=1.65;
-joy_hole_y=[23.5,-14.5]; joy_cap_d=16.5; gate_width=19; gate_length=39; gate_th=5; gate_spacing=50;
+joy_y=-12.5; joy_z=18; // V4.5: JoyC lowered 5 mm; its battery holder (15.1 below the PCB) ends 0.1 above the floor
+ joy_clear=.65; joy_mount_pitch_x=28; joy_mount_pitch_y=38; joy_hole_d=1.65;
+joy_hole_y=[23.5,-14.5]; joy_cap_d=16.5; joy_cap_h=4;
+// V4.5: printed levers press onto the JoyC caps; the slot acts on the lever skirt.
+lever_fit_d=joy_cap_d+.15; lever_od=19.4; lever_skirt=5; lever_stem=8; lever_stem_d=7.5; lever_top_d=13; lever_top_h=4;
+gate_width=lever_od+2.5; gate_length=lever_od+22.5; gate_th=5; gate_spacing=50;
 // V4.4: closed top cover (hood). Skin top_t thick ends at top_z; stick limiters are cut in it, with
-// a local pad gate_th thick around each slot (same limiter geometry as the V4.3 gate deck).
-top_z=55.5; top_t=2.8; top_chamfer=3; 
+// a local pad gate_th thick around each slot. V4.5: slot top at the cap underside (joy_z+30).
+top_z=joy_z+29.5; top_t=2.8; top_chamfer=3; 
 oled_y=31; oled_x=0; oled_pcb=[27.5,27.8]; oled_pitch=[23.5,23.8]; oled_window=[24.2,13.3]; oled_window_dy=2.098; oled_post_z=top_z-top_t-3.7;
 enc_x=34; enc_y=31; enc_pcb_x=36; enc_mount_d=7.6; enc_clip_z=top_z-top_t-8-1.6; // encoder clamped by its nut, body against the cover inner face
  enc_pitch_x=30; enc_pitch_y=23.4;
@@ -62,7 +66,7 @@ module base(){difference(){union(){
  // Top antenna seat: 3.6 mm total wall, no long bulkhead sleeve.
  box(ant_x,H/2-wall-.45,ant_z-6,10.5,1.3,12);
  battery_bay();
- cable_saddle(-13,-16);cable_saddle(22,3);cable_saddle(4,27,90);
+ cable_saddle(-14.5,-16);cable_saddle(22,3);cable_saddle(4,27,90);
  }
  case_xy(){at(0,0,-eps)cylinder(d=3.5,h=join_z+2*eps);at(0,0,-eps)cylinder(d=6.6,h=2.05);}
  joy_mounts()at(0,0,joy_z-7)cylinder(d=joy_hole_d,h=7+eps);
@@ -123,6 +127,18 @@ module enc_bar(){difference(){slab(enc_pitch_x+5.4,5.2,1.2,2.5);for(s=[-1,1])cyl
 module knob(){difference(){union(){cylinder(d=19,h=11);for(a=[0:15:345])rotate([0,0,a])at(9.2,0,0)cylinder(d=1.6,h=10);}
  intersection(){cyl(0,0,-eps,6.2,8.5);box(-.75,0,-eps,5.3,8,8.5);}
 }}
+// V4.5: stick lever. Origin at the skirt bottom (joy_z+30-lever_skirt in the assembly).
+module lever(){ch=lever_skirt+joy_cap_h+.1;difference(){union(){
+  cylinder(d=lever_od,h=ch+1.8);
+  cylinder(d=lever_stem_d,h=ch+1.8+lever_stem);
+  at(0,0,ch+1.8+lever_stem)hull(){cylinder(d=lever_top_d-2,h=lever_top_h);at(0,0,1)cylinder(d=lever_top_d,h=lever_top_h-2);}
+  at(0,0,ch+1.8-eps)cylinder(d1=lever_od-1,d2=lever_stem_d,h=3);
+ }
+ cyl(0,0,-eps,lever_fit_d,ch+eps);
+ at(0,0,-eps)cylinder(d1=lever_fit_d+.8,d2=lever_fit_d,h=.6);
+}}
+module lever_print(){h=lever_skirt+joy_cap_h+.1+1.8+lever_stem+lever_top_h;translate([0,0,h])rotate([180,0,0])lever();}
+module levers(){for(x=[-33,33])at(x,joy_y,joy_z+30-lever_skirt)lever();}
 module joy_shim(h=1){difference(){cylinder(d=6,h=h);cyl(0,0,-eps,2.3,h+2*eps);}}
 module joy_gauge(){difference(){linear_extrude(2)difference(){rr(36,46,3);rr(19,31,2);}for(x=[-14,14],y=[-19,19])cyl(x,y,-eps,2.4,2+2*eps);}}
 module gauge(){difference(){slab(68,31,2,2.5);for(i=[0:2])at(-21+i*21,2,-eps)linear_extrude(2.5+2*eps)rr(17.5+i*1.5,20,2);for(i=[0:2])at(-21+i*21,-12,1.95)linear_extrude(.6)text(str(17.5+i*1.5),size=3,halign="center",valign="center");}}
@@ -136,7 +152,7 @@ module enc_mock(){color("#255c46")box(enc_pcb_x,enc_y,enc_clip_z,24,20,1.6);colo
 module hardware(){joy_mock();pcb_mock(charger_x,charger_y,charger_w,charger_l,charger_usb_offset);pcb_mock(esp_x,esp_y,esp_w,esp_l,0,1);oled_mock();enc_mock();switch_mock();color("#c6a24e")at(ant_x,H/2-7,ant_z)rotate([-90,0,0])cylinder(d=6,h=11);bat_mock();}
 module switch_mock(){color("#c0392b")box(switch_x,H/2-wall-sw_body[1]/2,switch_z-sw_body[2]/2,sw_body[0],sw_body[1],sw_body[2]);color("#bbbbbb")for(i=[-1:1],j=[-1,1])box(switch_x+j*2.4,H/2-wall-sw_body[1]-sw_pins/2,switch_z+i*4.7,.8,sw_pins,.5);}
 module bat_mock(){color("#c9c9c9")box(bat_x,bat_y,floor_t+bat_pad,bat_w,bat_l,bat_t);color("#2b6fb3")box(bat_x,bat_y-bat_l/2+2.5,floor_t+bat_pad,bat_w-2,5,bat_t*.6);color("#1976ba")at(bat_post_x,bat_y,strap_z)bat_strap();}
-module assembly(){color("#353c45")base();hardware();color("#4d5662")front_assembled();color("#1976ba")at(enc_x,enc_y,enc_clip_z+17.9)knob();color("#25282d")at(ant_x,H/2+3,ant_z)rotate([-90,0,0])cylinder(d=9,h=60);}
+module assembly(){color("#353c45")base();hardware();color("#4d5662")front_assembled();color("#1976ba")at(enc_x,enc_y,enc_clip_z+17.9)knob();color("#2c3138")levers();color("#25282d")at(ant_x,H/2+3,ant_z)rotate([-90,0,0])cylinder(d=9,h=60);}
 module interior(){color("#4d5662")base();hardware();}
-module exploded(){color("#4d5662")base();hardware();color("#6b7681")at(0,0,40)front_assembled();color("#1976ba")at(enc_x,enc_y,enc_clip_z+17.9+50)knob();}
-if(part=="base")base();else if(part=="front")front_print();else if(part=="pcb_clip")pcb_clip();else if(part=="knob")knob();else if(part=="joy_shim")joy_shim();else if(part=="bat_strap")bat_strap();else if(part=="joy_gauge")joy_gauge();else if(part=="gauge")gauge();else if(part=="gauge_ports")gauge_ports();else if(part=="interior")interior();else if(part=="front_inside")front_print();else if(part=="exploded")exploded();else if(part=="fitcheck")intersection(){base();front_assembled();box(0,0,-1,W+2,H+2,seam+.98);}else assembly();
+module exploded(){color("#4d5662")base();hardware();color("#6b7681")at(0,0,40)front_assembled();color("#1976ba")at(enc_x,enc_y,enc_clip_z+17.9+50)knob();color("#2c3138")at(0,0,25)levers();}
+if(part=="base")base();else if(part=="front")front_print();else if(part=="pcb_clip")pcb_clip();else if(part=="knob")knob();else if(part=="lever")lever_print();else if(part=="joy_shim")joy_shim();else if(part=="bat_strap")bat_strap();else if(part=="joy_gauge")joy_gauge();else if(part=="gauge")gauge();else if(part=="gauge_ports")gauge_ports();else if(part=="interior")interior();else if(part=="front_inside")front_print();else if(part=="exploded")exploded();else if(part=="fitcheck")intersection(){base();front_assembled();box(0,0,-1,W+2,H+2,seam+.98);}else assembly();
