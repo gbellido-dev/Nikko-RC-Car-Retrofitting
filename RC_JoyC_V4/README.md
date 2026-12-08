@@ -1,6 +1,6 @@
 # Mando RC JoyC V4 — documentación integral del proyecto
 
-**Revisión documental:** 5 de diciembre de 2026 · **CAD:** V4.2 (batería LiPo 603450 e interruptor de palanca de doble polo) · **Estado:** prototipo mecánico, electrónica y firmware pendientes de integración y ensayo físico.
+**Revisión documental:** 5 de diciembre de 2026 · **CAD:** V4.3 (limitadores en una sola pieza, menos piezas sueltas) · **Estado:** prototipo mecánico, electrónica y firmware pendientes de integración y ensayo físico.
 
 ![Vista del modelo CAD](vista_assembly.png)
 
@@ -81,9 +81,9 @@ Sistema CAD: X horizontal, Y+ hacia el canto superior, Z+ hacia el frontal. Unid
 
 | Elemento | Fijación |
 |---|---|
-| JoyC | Cuatro postes con agujero piloto Ø1,65, tornillos M2 provisionales, tapa central opcional desmontable |
+| JoyC | Cuatro postes con agujero piloto Ø1,65, tornillos M2 provisionales; tapa central opcional con sus separadores integrados |
 | OLED | Cuatro postes; fijar por PCB sin presionar el cristal |
-| Encoder | Tuerca/arandela si dispone de rosca, bridas posteriores antirrotación; ruleta impresa |
+| Encoder | Casquillo roscado por el taladro Ø7,6 del frontal, con la tuerca y arandela que trae el HW-040; ruleta impresa. Sin bridas ni postes (V4.3) |
 | ESP32 y cargador | Cunas independientes, dos clips por placa; evitar componentes y soldaduras |
 | Batería | Alojamiento bajo la palanca izquierda, junto al cargador; almohadilla de espuma adhesiva de 1 mm y brida `bat_strap.stl` con dos tornillos M2. Acceso desmontando frontal/JoyC |
 | Antena | Conector de panel roscado y arandelas |
@@ -98,11 +98,16 @@ Sistema CAD: X horizontal, Y+ hacia el canto superior, Z+ hacia el frontal. Unid
 
 ### Restricción de los joysticks
 
-Se conservan los mecanismos, luces y pulsadores del JoyC. Las guías desmontables actúan sobre el capuchón, no sobre el eje: izquierda vertical y derecha horizontal. Ranura nominal 19 × 39 mm, variante 20,5 × 39 mm, espesor 5 mm. Separadores de 17, 19,5 y 22 mm. Distancia entre tornillos de guía 50 mm. El diámetro del capuchón de 16,5 mm usado en CAD es una hipótesis; la carrera teórica de ±11,25 mm no es una medida real. Comprobar altura, movimiento diagonal bloqueado, retorno y pulsación en todo el recorrido. Elegir la variante adecuada o editar parámetros. Los ejes no usados se ignorarán también por software.
+Se conservan los mecanismos, luces y pulsadores del JoyC. **V4.3:** los dos limitadores, sus cuatro columnas de 19,5 mm y un puente inferior forman una sola pieza, `gate_deck.stl`. Se fija con cuatro tornillos M3×8 desde el interior del frontal, que roscan en insertos de latón (Ø4,2 × 5,2) en la base de las columnas. No queda ninguna pieza suelta por fuera y no hacen falta tuercas.
+
+- Los limitadores actúan sobre el capuchón, no sobre el eje: izquierdo vertical y derecho horizontal. Ranura nominal 19 × 39 mm, espesor 5 mm, distancia entre tornillos 50 mm.
+- El puente va por el borde inferior para no tapar la pantalla al mirarla en ángulo (`deck_bridge = "bottom"`). Puede pasarse arriba (`"top"`) o quitarse (`"none"`, dos piezas).
+- La altura (`spacer_h`) y el ancho de ranura (`gate_width`) son parámetros. Si la altura no es correcta, se reimprime solo esta pieza. Para ajustes pequeños, arandelas bajo las columnas.
+- El diámetro del capuchón de 16,5 mm usado en CAD es una hipótesis, y la carrera teórica de ±11,25 mm no es una medida real. Medir con `gauge.stl` antes de imprimir y comprobar altura, bloqueo del movimiento diagonal, retorno y pulsación en todo el recorrido. Los ejes no usados se ignoran también por software.
 
 ### Impresión y montaje
 
-PETG, 0,20 mm de capa, cuatro perímetros, 25–35 % de relleno, cinco capas superiores e inferiores. Base plana sobre cama, frontal STL ya orientado con cara exterior abajo, guías y galgas planas. Usar soportes locales en huecos laterales si se necesitan. Imprimir primero `gauge.stl`, `gauge_ports.stl` y `joy_gauge.stl`. No imprimir todas las variantes de guías/separadores salvo para ensayos. Revisar longitudes de tornillos e insertos con las unidades reales. Procedimiento detallado en [LEEME.md](LEEME.md).
+PETG, 0,20 mm de capa, cuatro perímetros, 25–35 % de relleno, cinco capas superiores e inferiores. Base plana sobre cama, frontal STL ya orientado con cara exterior abajo, guías y galgas planas. Usar soportes locales en huecos laterales si se necesitan. Imprimir primero `gauge.stl`, `gauge_ports.stl` y `joy_gauge.stl`. Ajustar `spacer_h` y `gate_width` según las galgas antes de imprimir `gate_deck.stl`. Revisar longitudes de tornillos e insertos con las unidades reales. Procedimiento detallado en [LEEME.md](LEEME.md).
 
 ## 4. Alimentación y puertos USB
 
@@ -293,25 +298,19 @@ Todos los STL están en mm. OpenSCAD es el formato fuente paramétrico original;
 
 | Archivo | Cantidad a imprimir | Función |
 |---|---:|---|
-| base.stl | 1 | Trasera con soportes, puertos y alojamiento de batería (V4.1) |
-| bat_strap.stl | 1 | Brida de batería, dos M2 en los postes del alojamiento (V4.1) |
-| front.stl | 1 | Frontal y labio, orientado para impresión |
-| gate_vertical.stl | 1 | Guía aceleración |
-| gate_horizontal.stl | 1 | Guía dirección |
-| gate_vertical_wide.stl | alternativa | Guía vertical más ancha |
-| gate_horizontal_wide.stl | alternativa | Guía horizontal más ancha |
-| spacer.stl | 4 | Separador 19,5 mm |
-| spacer_short.stl | alternativa | 17 mm |
-| spacer_long.stl | alternativa | 22 mm |
-| center_cover.stl | 1 opcional | Tapa central JoyC |
-| joy_spacer.stl | 4 opcionales | Separador 5 mm de tapa |
-| joy_shim.stl | según ajuste | Arandela de 1 mm |
-| pcb_clip.stl | 4 | Clips de fijación PCB |
-| encoder_bar.stl | 2 | Bridas encoder |
+| base.stl | 1 | Trasera con soportes, puertos y alojamiento de batería |
+| front.stl | 1 | Frontal y labio, orientado para impresión (V4.3: sin postes de encoder) |
+| gate_deck.stl | 1 | Ambos limitadores + columnas + puente en una pieza; 4 insertos M3 (V4.3) |
+| center_cover.stl | 1 opcional | Tapa central JoyC con sus 4 separadores de 5 mm integrados (V4.3) |
+| bat_strap.stl | 1 | Brida de batería, dos M2 en los postes del alojamiento |
+| pcb_clip.stl | 4 | Clips de fijación de las placas USB |
 | knob.stl | 1 | Ruleta eje D |
+| joy_shim.stl | según ajuste | Arandela de 1 mm para el apoyo del JoyC |
 | gauge.stl | 1 | Galga guía/capuchón |
 | gauge_ports.stl | 1 | Galga USB, antena, interruptor |
 | joy_gauge.stl | 1 | Galga fijaciones JoyC |
+
+**Piezas de montaje: de 21 (V4.2) a 10.** `gate_deck` sustituye a 2 guías + 4 separadores (y a sus variantes), `center_cover` absorbe sus 4 separadores, y las 2 bridas del encoder desaparecen porque se sujeta con su tuerca. Las galgas son piezas de prueba, no de montaje.
 
 Otros archivos: `RECEPTOR.md` (ESC, servo y conexión propuesta del receptor), `LEEME.md` (montaje original), `VALIDACION.md` (informe digital anterior), `fitcheck.log` (resultado original CSG), cinco PNG de vistas CAD, `referencias/` (capturas y planos facilitados), `diagnostico_joyc.ino` (ejemplo de prueba), `VERIFICACION_PAQUETE.md` (comprobación de STL empaquetados). El ZIP contiene todos los archivos de esta tabla.
 
@@ -320,7 +319,7 @@ Exportación mediante OpenSCAD:
 ```bash
 openscad -o base.stl -D 'part="base"' RC_JoyC_V4.scad
 openscad -o front.stl -D 'part="front"' RC_JoyC_V4.scad
-openscad -o gate_vertical.stl -D 'part="gate_vertical"' RC_JoyC_V4.scad
+openscad -o gate_deck.stl -D 'part="gate_deck"' RC_JoyC_V4.scad
 ```
 
 El parámetro `part` permite elegir todas las piezas; para visualizar conjunto usar `assembly`, para distribución `interior` y para despiece `exploded`. Ajustar `W`, `H`, `Z`, `joy_y`, `joy_z`, `gate_width`, `gate_length`, `spacer_h`, dimensiones de puertos y posiciones de PCB. La geometría de los componentes electrónicos en las vistas es una aproximación, no CAD de fabricante. Al editar, reexportar y volver a validar las piezas afectadas.

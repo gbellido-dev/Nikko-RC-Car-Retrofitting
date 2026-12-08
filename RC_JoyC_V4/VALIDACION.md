@@ -57,3 +57,22 @@ Holgura entre la brida (cara superior z = 18,7) y la cara inferior del PCB del J
 | Junta base ∩ frontal | Vacía |
 
 Regenerados `base.stl`, `bat_strap.stl` y `gauge_ports.stl`.
+
+
+## Revisión V4.3 — reducción de piezas (8 de diciembre de 2026)
+
+- `gate_deck`: los dos limitadores, cuatro columnas de 19,5 mm con insertos M3 y un puente inferior forman una sola pieza. Sustituye a `gate_*` (4 variantes) y `spacer*` (3 variantes).
+- `center_cover`: lleva integrados los cuatro separadores de 5 mm. Se elimina `joy_spacer`.
+- Encoder sujeto con su tuerca: se eliminan `encoder_bar` y los cuatro postes del frontal. Maqueta del encoder con el cuerpo apoyado en la cara interior del frontal.
+- Piezas de montaje: de 21 a 10.
+
+| Comprobación (intersección CSG) | Resultado |
+|---|---|
+| Limitadores ∩ JoyC, placas, OLED, encoder, interruptor | Vacía |
+| Limitadores ∩ ruleta / tapa central / antena | Vacía |
+| Limitadores ∩ frontal | Solo contacto plano (pie de las columnas sobre la cara) |
+| Encoder ∩ frontal | Solo contacto plano (cuerpo contra la cara interior) |
+| Tapa central ∩ JoyC | Solo contacto plano (separadores sobre el PCB) |
+| Junta base ∩ frontal | Vacía |
+
+Regenerados `front.stl`, `gate_deck.stl` y `center_cover.stl`, y las vistas de conjunto, despiece, interior y frontal.

@@ -8,17 +8,11 @@ Dimensiones del cuerpo: 126 x 96 x 31 mm. No incluyen antena, palancas, guias ni
 |---|---:|---|
 | base.stl | 1 | Fondo, paredes, cuatro postes JoyC, soportes USB, alojamiento de bateria LiPo (V4.1), cableado |
 | bat_strap.stl | 1 | Brida de bateria; dos tornillos M2 autorroscantes en los postes del alojamiento |
-| front.stl | 1 | Frontal, ventana OLED, fijaciones encoder, labio de cierre. Ya orientado cara exterior abajo |
-| gate_vertical.stl | 1 | Izquierda, acelerador; ranura nominal 19 x 39 |
-| gate_horizontal.stl | 1 | Derecha, direccion; ranura nominal 19 x 39 |
-| gate_vertical_wide.stl / gate_horizontal_wide.stl | opcional | Alternativas de 20.5 mm de ancho, no imprimir ademas de las normales si no hace falta |
-| spacer.stl | 4 | Separador guia 19.5 mm; probar antes |
-| spacer_short.stl / spacer_long.stl | opcional | 17 / 22 mm, alternativas para ajustar altura |
-| center_cover.stl | 1 opcional | Tapa central con escotaduras para conector y switch original |
-| joy_spacer.stl | 4 opcionales | Separadores 5 mm bajo tapa central; comprobar altura de componentes |
+| front.stl | 1 | Frontal, ventana OLED, taladro encoder, labio de cierre. Ya orientado cara exterior abajo |
+| gate_deck.stl | 1 | V4.3: limitador vertical (izq.) + horizontal (der.) + 4 columnas 19.5 mm + puente inferior en una pieza. Imprime boca abajo (placa en la cama, columnas hacia arriba), sin soportes |
+| center_cover.stl | 1 opcional | Tapa central con sus 4 separadores de 5 mm integrados; imprime con la tapa en la cama |
 | joy_shim.stl | segun ajuste | Arandela de 1 mm, para adaptar apoyo JoyC; no apilar sin revisar altura de guias |
 | pcb_clip.stl | 4 | Dos clips por placa USB; girar lengueta hacia borde de PCB. Evitar soldaduras |
-| encoder_bar.stl | 2 | Bridas de apoyo del encoder si no se puede fijar con tuerca. Ajustar altura con arandela/espuma firme |
 | knob.stl | 1 | Ruleta para eje D nominal 6 mm; ajuste provisional |
 | gauge.stl | 1 | Galga para estimar diametro de capuchon, 17.5, 19, 20.5 mm |
 | gauge_ports.stl | 1 | Galga interruptor, antena y USB-C |
@@ -31,9 +25,9 @@ Dimensiones del cuerpo: 126 x 96 x 31 mm. No incluyen antena, palancas, guias ni
 2b. Colocar cargador a la izquierda y ESP32 a la derecha (visto desde el frontal), USB hacia Y-. Verificar offset lateral real del USB del cargador: estimado +5.5 mm; los puertos de la pared son 13.8 x 8 mm para conector y cable. Reposicionar si no se alinea. Ajustar con pequenas arandelas de apoyo si cambia altura de conector. No sujetar las PCB sobre componentes ni almohadillas de soldadura; emplear clips aislantes.
 3. Montar JoyC en cuatro postes a z=23 mm con tornillos M2 provisionales (piloto 1.65). La posicion de agujeros se ha tomado del plano: x +/-14, y relativo +23.5/-14.5. Diametro de agujero real y superficie de apoyo pendientes. El hueco central deja la bateria en su portabateria original. La tapa central opcional se fija con los mismos cuatro tornillos y cuatro separadores de 5 mm, solo si no presiona conector, interruptor, soldaduras o PCB. La tapa no sella completamente el conector. No forzar los tornillos; si los agujeros no coinciden, ajustar parametros. Bateria accesible desmontando frontal/JoyC.
 4. Fijar OLED desde dentro con cuatro M2 (PCB 27.5 x 27.8, paso 23.5 x 23.8, agujeros nominales 2 mm). Ventana 24.2 x 13.3 desplazada 2.098 mm hacia arriba respecto al centro PCB. Ajustar longitud de los tornillos para no atravesar el frontal ni tocar cristal. Usar apoyo sobre PCB, no panel de vidrio.
-5. Encoder HW-040: PCB 24 x 20, hueco 7.6 mm provisional. Usar arandela/tuerca si existe rosca y, si hace falta, bridas posteriores. Altura de PCB y eje no confirmada. La ruleta tiene hueco D provisional; comprobar que no impide pulsar.
+5. Encoder HW-040: pasar el casquillo roscado por el taladro de 7.6 mm desde dentro y apretar con la tuerca y arandela que trae; el cuerpo queda apoyado en la cara interior del frontal y la PCB colgando detras. Comprobar que la ruleta no impide pulsar.
 6. Montar antena en orificio 6.6 mm (pared reforzada ~3.6), tuerca exterior/interior segun conector. Probar longitud de rosca. Interruptor de palanca MTS-202 en taladro 6.4 mm (V4.2), tuerca por fuera; verificar con gauge_ports. Apertura auxiliar 7 x 3 junto a CHARGE para observar LED mediante guia de luz opcional; posicion LED sin verificar. No hay guia de luz incluida.
-7. Frontal: insertar cuatro casquillos M3 de laton de diametro compatible con piloto 4.2 mm y longitud max. 5.2 mm (verificar fabricante). Tornillos M3x25 aproximados desde fondo, cabeza max 6.6 mm, comprobar longitud antes de apretar. Cuatro tornillos M3x30 o M3x35 aprox. y tuercas/ arandelas para guias, segun separador y longitud real. Las guias se montan por fuera; atornillar suavemente y comprobar retorno, pulsacion y recorrido. Las tuercas van debajo del frontal antes de cerrarlo. Clips y bridas: tornillos M2 cortos, medir profundidad disponible.
+7. Frontal: insertar cuatro casquillos M3 de laton de diametro compatible con piloto 4.2 mm y longitud max. 5.2 mm (verificar fabricante). Tornillos M3x25 aproximados desde fondo, cabeza max 6.6 mm, comprobar longitud antes de apretar. Limitadores (gate_deck): insertar cuatro casquillos M3 (piloto 4.2 x 5.2) en la base de las columnas y fijar con cuatro M3x8 desde el interior del frontal, antes de cerrar la caja. Comprobar retorno, pulsacion y recorrido. Clips y brida de bateria: tornillos M2 cortos, medir profundidad disponible.
 8. Impresion: PETG, capa 0.2 mm, 4 perimetros, 25-35% relleno, 5 capas superiores/inferiores. Base con fondo plano sobre cama; frontal ya con cara exterior hacia abajo. Las aperturas laterales horizontales pueden necesitar soporte local desde la cama o soporte manual (especialmente hueco interruptor); retirar antes de insertar placas. Las guias, tapa, galgas y bridas imprimen planas. No usar soportes dentro de pilotos si es posible.
 
 ## Seguridad electrica (no es un esquema validado)

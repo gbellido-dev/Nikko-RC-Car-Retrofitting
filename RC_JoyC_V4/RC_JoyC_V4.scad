@@ -1,11 +1,14 @@
-// RC JoyC V4.2 - mm. Parametric prototype. Y+ = top; Z+ = front.
+// RC JoyC V4.3 - mm. Parametric prototype. Y+ = top; Z+ = front.
 part="assembly";
 $fn=48;
 W=126; H=96; R=10; wall=2.5; floor_t=2.8; Z=31; face=2.8; seam=Z-face; eps=.05;
 joy_y=-12.5; joy_z=23; joy_clear=.65; joy_mount_pitch_x=28; joy_mount_pitch_y=38; joy_hole_d=1.65;
-joy_hole_y=[23.5,-14.5]; joy_cap_d=16.5; gate_width=19; gate_length=39; gate_th=5; gate_spacing=50; spacer_h=19.5;
+joy_hole_y=[23.5,-14.5]; joy_cap_d=16.5; gate_width=19; gate_length=39; gate_th=5; gate_spacing=50;
+// Bridge joining both limiters: "bottom" (default, keeps the OLED view clear), "top" or "none" (two parts).
+deck_bridge="bottom"; spacer_h=19.5;
 oled_y=31; oled_x=0; oled_pcb=[27.5,27.8]; oled_pitch=[23.5,23.8]; oled_window=[24.2,13.3]; oled_window_dy=2.098; oled_post_z=24.5;
-enc_x=34; enc_y=31; enc_pcb_x=36; enc_mount_d=7.6; enc_clip_z=17; enc_pitch_x=30; enc_pitch_y=23.4;
+enc_x=34; enc_y=31; enc_pcb_x=36; enc_mount_d=7.6; enc_clip_z=seam-8-1.6; // V4.3: encoder clamped by its nut, body against front inner face
+ enc_pitch_x=30; enc_pitch_y=23.4;
 charger_x=-37; charger_w=23.5; charger_l=19; charger_y=-35.6; charger_usb_offset=5.5;
 esp_x=37; esp_w=18; esp_l=22.52; esp_y=-33.84; usb_z=8.4; usb_w=13.8; usb_h=8;
 pcb_z=5.7; pcb_t=1.6; clip_y_ch=-35.6; clip_y_esp=-34;
@@ -87,13 +90,11 @@ module front_assembled(){difference(){union(){
  at(0,0,seam-2.15)difference(){linear_extrude(2.15+eps)outline(wall+.35);at(0,0,-eps)linear_extrude(2.15+3*eps)outline(wall+.35+1.2);}
  case_xy()at(0,0,join_z+0.12)cylinder(d=8.4,h=seam-join_z);
  oled_mounts()at(0,0,oled_post_z)cylinder(d=4.3,h=seam-oled_post_z+eps);
- enc_mounts()at(0,0,enc_clip_z)cylinder(d=4.3,h=seam-enc_clip_z+eps);
  }
  at(0,joy_y,seam-eps)linear_extrude(face+2*eps)offset(delta=joy_clear)joy_profile();
  at(oled_x,oled_y+oled_window_dy,seam-eps)slab(oled_window[0],oled_window[1],.45,face+2*eps);
  oled_mounts()at(0,0,oled_post_z-eps)cylinder(d=1.65,h=seam-oled_post_z-.25);
  cyl(enc_x,enc_y,seam-eps,enc_mount_d,face+2*eps);
- enc_mounts()at(0,0,enc_clip_z-eps)cylinder(d=1.65,h=7);
  case_xy()at(0,0,join_z+0.1)cylinder(d=insert_d,h=insert_depth+.05);
  gate_mounts()at(0,0,seam-eps)cylinder(d=3.4,h=face+2*eps);
  // Recessed markings on outward face, do not enter JoyC window.
@@ -110,6 +111,23 @@ module gate(axis=0,w=gate_width){difference(){linear_extrude(gate_th)gate_shape(
  for(z=[-.05,gate_th-.55])at(0,0,z)linear_extrude(.6,scale=z<0?.95:1.05)rotate([0,0,axis])capsule(z<0?w+.9:w,gate_length+(z<0?.9:0));
  for(s=[-1,1])cyl(0,s*gate_spacing/2,-eps,3.4,gate_th+2*eps);
 }}
+// V4.3: both stick limiters, bridge and four legs in ONE printed part (replaces 2 gates + 4 spacers).
+// Legs carry M3 brass inserts; fixed with M3x8 screws from inside the front. Origin: joystick axis
+// line (y = joy_y), z = 0 at the deck underside; legs reach down to the front face.
+module gate_deck(){difference(){union(){
+  for(i=[0,1])at(i==0?-33:33,0,0)linear_extrude(gate_th)gate_shape(i*90,gate_width);
+  if(deck_bridge!="none")hull(){for(x=[-33,33])at(x,(deck_bridge=="top"?1:-1)*gate_spacing/2,0)cylinder(d=9,h=gate_th);}
+  for(x=[-33,33],s=[-1,1])at(x,s*gate_spacing/2,-spacer_h)cylinder(d=8.2,h=spacer_h+eps);
+ }
+ for(i=[0,1])at(i==0?-33:33,0,0){
+  at(0,0,-eps)linear_extrude(gate_th+2*eps)rotate([0,0,i*90])capsule(gate_width,gate_length);
+  for(z=[-.05,gate_th-.55])at(0,0,z)linear_extrude(.6,scale=z<0?.95:1.05)rotate([0,0,i*90])capsule(z<0?gate_width+.9:gate_width,gate_length+(z<0?.9:0));
+ }
+ for(x=[-33,33],s=[-1,1])at(x,s*gate_spacing/2,-spacer_h-eps)cylinder(d=insert_d,h=insert_depth+.05);
+}}
+module gate_deck_print(){translate([0,0,gate_th])rotate([180,0,0])gate_deck();}
+// V4.3: centre cover with its four 5 mm standoffs in one part (replaces cover + 4 joy_spacer).
+module center_cover_full(){center_cover();for(x=[-14,14],y=joy_hole_y)at(x,y,-5)joy_spacer();}
 module spacer(h=spacer_h){difference(){cylinder(d=8.2,h=h);cyl(0,0,-eps,3.45,h+2*eps);}}
 module pcb_clip(){difference(){hull(){cylinder(d=5.6,h=2.1);box(4,0,0,2.6,5.2,2.1);}cyl(0,0,-eps,2.2,2.1+2*eps);}}
 module enc_bar(){difference(){slab(enc_pitch_x+5.4,5.2,1.2,2.5);for(s=[-1,1])cyl(s*enc_pitch_x/2,0,-eps,2.2,2.5+2*eps);}}
@@ -131,8 +149,9 @@ module enc_mock(){color("#255c46")box(enc_pcb_x,enc_y,enc_clip_z,24,20,1.6);colo
 module hardware(){joy_mock();pcb_mock(charger_x,charger_y,charger_w,charger_l,charger_usb_offset);pcb_mock(esp_x,esp_y,esp_w,esp_l,0,1);oled_mock();enc_mock();switch_mock();color("#c6a24e")at(ant_x,H/2-7,ant_z)rotate([-90,0,0])cylinder(d=6,h=11);bat_mock();}
 module switch_mock(){color("#c0392b")box(switch_x,H/2-wall-sw_body[1]/2,switch_z-sw_body[2]/2,sw_body[0],sw_body[1],sw_body[2]);color("#bbbbbb")for(i=[-1:1],j=[-1,1])box(switch_x+j*2.4,H/2-wall-sw_body[1]-sw_pins/2,switch_z+i*4.7,.8,sw_pins,.5);}
 module bat_mock(){color("#c9c9c9")box(bat_x,bat_y,floor_t+bat_pad,bat_w,bat_l,bat_t);color("#2b6fb3")box(bat_x,bat_y-bat_l/2+2.5,floor_t+bat_pad,bat_w-2,5,bat_t*.6);color("#1976ba")at(bat_post_x[0],bat_y,strap_z)bat_strap();}
-module gates(){for(i=[0,1]){x=i==0?-33:33;for(s=[-1,1])color("#525b64")at(x,joy_y+s*gate_spacing/2,Z)spacer();color("#1976ba")at(x,joy_y,Z+spacer_h)gate(i*90);}}
-module assembly(){color("#353c45")base();hardware();color("#4d5662")front_assembled();gates();color("#4d5662")at(0,joy_y,32.5)center_cover();color("#1976ba")at(enc_x,enc_y,Z+5.5)knob();color("#25282d")at(ant_x,H/2+3,ant_z)rotate([-90,0,0])cylinder(d=9,h=60);}
+module gates(){color("#1976ba")at(0,joy_y,Z+spacer_h)gate_deck();}
+module gates_v42(){for(i=[0,1]){x=i==0?-33:33;for(s=[-1,1])color("#525b64")at(x,joy_y+s*gate_spacing/2,Z)spacer();color("#1976ba")at(x,joy_y,Z+spacer_h)gate(i*90);}}
+module assembly(){color("#353c45")base();hardware();color("#4d5662")front_assembled();gates();color("#4d5662")at(0,joy_y,32.5)center_cover_full();color("#1976ba")at(enc_x,enc_y,Z+5.5)knob();color("#25282d")at(ant_x,H/2+3,ant_z)rotate([-90,0,0])cylinder(d=9,h=60);}
 module interior(){color("#4d5662")base();hardware();}
 module exploded(){color("#4d5662")base();hardware();color("#6b7681")at(0,0,40)front_assembled();at(0,0,40)gates();color("#1976ba")at(enc_x,enc_y,Z+41)knob();}
-if(part=="base")base();else if(part=="front")front_print();else if(part=="gate_vertical")gate(0);else if(part=="gate_horizontal")gate(90);else if(part=="gate_vertical_wide")gate(0,20.5);else if(part=="gate_horizontal_wide")gate(90,20.5);else if(part=="spacer")spacer();else if(part=="spacer_short")spacer(17);else if(part=="spacer_long")spacer(22);else if(part=="pcb_clip")pcb_clip();else if(part=="encoder_bar")enc_bar();else if(part=="knob")knob();else if(part=="joy_shim")joy_shim();else if(part=="center_cover")center_cover();else if(part=="joy_spacer")joy_spacer();else if(part=="bat_strap")bat_strap();else if(part=="joy_gauge")joy_gauge();else if(part=="gauge")gauge();else if(part=="gauge_ports")gauge_ports();else if(part=="interior")interior();else if(part=="front_inside")front_print();else if(part=="exploded")exploded();else if(part=="fitcheck")intersection(){base();front_assembled();box(0,0,-1,W+2,H+2,seam+.98);}else assembly();
+if(part=="base")base();else if(part=="front")front_print();else if(part=="gate_deck")gate_deck_print();else if(part=="center_cover")translate([0,0,2.4])rotate([180,0,0])center_cover_full();else if(part=="pcb_clip")pcb_clip();else if(part=="knob")knob();else if(part=="joy_shim")joy_shim();else if(part=="bat_strap")bat_strap();else if(part=="joy_gauge")joy_gauge();else if(part=="gauge")gauge();else if(part=="gauge_ports")gauge_ports();else if(part=="interior")interior();else if(part=="front_inside")front_print();else if(part=="exploded")exploded();else if(part=="fitcheck")intersection(){base();front_assembled();box(0,0,-1,W+2,H+2,seam+.98);}else assembly();
