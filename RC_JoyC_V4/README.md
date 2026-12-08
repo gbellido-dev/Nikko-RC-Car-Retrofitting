@@ -1,6 +1,6 @@
 # Mando RC JoyC V4 — documentación integral del proyecto
 
-**Revisión documental:** 5 de diciembre de 2026 · **CAD:** V4.1 (alojamiento de batería LiPo externa) · **Estado:** prototipo mecánico, electrónica y firmware pendientes de integración y ensayo físico.
+**Revisión documental:** 5 de diciembre de 2026 · **CAD:** V4.2 (batería LiPo 603450 e interruptor de palanca de doble polo) · **Estado:** prototipo mecánico, electrónica y firmware pendientes de integración y ensayo físico.
 
 ![Vista del modelo CAD](vista_assembly.png)
 
@@ -24,13 +24,13 @@ La V4 sustituye los HW-504 por el módulo M5Stack JoyC disponible y el XIAO por 
 | Componente | Cantidad | Selección / condición |
 |---|---:|---|
 | M5Stack Hat JoyC U079 | 1 | Reutilizar: dos joysticks, pulsadores, STM32, 24 LED RGB. **Sin su celda**: se retira la batería original y el JoyC se alimenta a 5 V desde el interruptor general |
-| Batería LiPo 1S | 1 | 1000–1200 mAh, 3,7 V nominal / 4,2 V máx., **con placa de protección (PCM)**. Envolvente máxima 33 × 52 × 12 mm incluida la PCM; por ejemplo formato 103040 (10 × 30 × 40) u 803040 |
+| Batería LiPo 1S | 1 | **603450, 1200 mAh, 52 × 35 × 6 mm**, 3,7 V nominal / 4,2 V máx., conector JST. Debe llevar **placa de protección (PCM)**: confirmarlo con el vendedor. Envolvente máxima del alojamiento 35 × 52 × 7 mm |
 | ESP32-C3 SuperMini | 1 | Variante con conector de antena externa; USB-C para firmware |
 | Antena 2,4 GHz y latiguillo | 1 | Conector de panel SMA/RP-SMA según unidad, no intercambiarlos sin comprobar compatibilidad |
 | Cargador y elevador LX-LCBST | 1 | USB-C exclusivamente para carga, salida ajustable a 5 V |
 | OLED SSD1306 | 1 | 0,96 pulgadas, 128 × 64, bicolor amarillo/azul, 4 pines I2C |
 | Encoder HW-040 (KY-040) | 1 | Incremental bidireccional, pulsación central, 20 pulsos/vuelta anunciados |
-| Interruptor general | 1 | ON/OFF permanente, **doble polo** (2P): polo 1 corta 5 V a las cargas, polo 2 corta el divisor de batería |
+| Interruptor general | 1 | Palanca miniatura **MTS-202 (DPDT, ON-ON, con enclavamiento)**, 6 pines; polo 1 corta 5 V a las cargas, polo 2 corta el divisor. **No usar MTS-223** (retorno automático) |
 | Resistencias 100 kΩ y 47 kΩ | 1 de cada | Divisor de tensión de batería del mando |
 | Condensador 100 nF | 1 | Filtrado ADC |
 | Tornillería M2/M3, insertos, arandelas, tuercas y cable | Según montaje | Ver [montaje mecánico](LEEME.md) |
@@ -67,11 +67,11 @@ Sistema CAD: X horizontal, Y+ hacia el canto superior, Z+ hacia el frontal. Unid
 | Encoder PCB | 24 × 20 | Imagen aportada; otras cotas comerciales inconsistentes |
 | Encoder montaje / eje D | Ø7,6 / nominal Ø6 | CAD, provisional; rosca y altura por comprobar |
 | Ruleta | Ø20 máx. × 11 de alto (Ø19 cuerpo) | CAD |
-| Interruptor | 19,6 × 13,2 | Hueco CAD, provisional |
+| Interruptor | Taladro Ø6,4 en el canto superior; cuerpo 11,6 × 12,8 × 10,2 + pines 4 | V4.2, cotas del plano del fabricante; comprobar rosca y longitud del casquillo |
 | Antena | Ø6,6; asiento reforzado de unos 3,6 | CAD, provisional |
 | USB-C (dos huecos) | 13,8 × 8, alivio exterior 16 × 9,5 | CAD, incluye espacio para clavija |
 | Abertura indicación carga | 7 × 3 | CAD, posición LED provisional; guía de luz no incluida |
-| Alojamiento batería | 34,2 × 53,2 interior, nervios de 4 mm + pared lateral; brida impresa a z = 16,3 | V4.1, sustituye a la bandeja auxiliar 18 × 14 |
+| Alojamiento batería | 36,2 × 53,2 interior, nervios de 4 mm + pared lateral, ranura de 14 mm para cables hacia el cargador; brida impresa a z = 11,3 | V4.2 (603450 de 35 mm de ancho) |
 
 ### Distribución y fijaciones
 
@@ -87,7 +87,7 @@ Sistema CAD: X horizontal, Y+ hacia el canto superior, Z+ hacia el frontal. Unid
 | ESP32 y cargador | Cunas independientes, dos clips por placa; evitar componentes y soldaduras |
 | Batería | Alojamiento bajo la palanca izquierda, junto al cargador; almohadilla de espuma adhesiva de 1 mm y brida `bat_strap.stl` con dos tornillos M2. Acceso desmontando frontal/JoyC |
 | Antena | Conector de panel roscado y arandelas |
-| Interruptor | Encaje de panel, comprobar pestañas y espesor |
+| Interruptor | Casquillo roscado por el taladro Ø6,4 con tuerca y arandela por fuera; la arandela de lengüeta antigiro puede doblarse plana o quitarse |
 | Carcasa | Cuatro insertos M3 en frontal, piloto Ø4,2 × 5,2; tornillos desde fondo |
 | Cableado | Guías de cable; divisor de batería en el propio cableado (termorretráctil) o en el interruptor; mantener separado de palancas y tornillos |
 
@@ -128,6 +128,15 @@ flowchart LR
 - Con el interruptor en VO+, en OFF quedan sin alimentación el ESP32, el JoyC, el OLED y el encoder.
 - **El segundo polo** desconecta el divisor de medida de B+. En OFF, la batería no inyecta tensión en el GPIO0 del ESP32 apagado y se elimina el consumo del divisor (~28 µA).
 - **Consumo en OFF:** el elevador del LX-LCBST sigue activo con la salida en vacío. Hay que medir la corriente de la batería con el mando apagado. Con 0,5 mA, una celda de 1200 mAh se vaciaría en unos 100 días; por eso la celda debe llevar PCM (corte por sobredescarga), o debe usarse la variante del módulo con protección contra descarga. Si el consumo resultara alto, cargar el mando antes de guardarlo mucho tiempo.
+- **Conexión del interruptor MTS-202** (dos polos, 6 pines en dos columnas de tres; el central de cada columna es el común):
+
+  | Pin | Polo 1 (5 V) | Polo 2 (medida) |
+  |---|---|---|
+  | Común (central) | VO+ del LX-LCBST | B+ de la batería |
+  | Extremo «ON» | 5 V a ESP32 y JoyC | Divisor 100 kΩ |
+  | Extremo «OFF» | Sin conectar | Sin conectar |
+
+  En un ON-ON la palanca une el común con el pin del lado contrario a donde apunta. Comprobar con el multímetro en continuidad qué extremo conduce en cada posición antes de soldar. La masa (VO−/B−) no pasa por el interruptor. 2 A a 250 V CA es margen de sobra para ~0,6 A a 5 V.
 - **Programar con el interruptor en OFF:** el USB PROG alimenta el ESP32 (y, a través del pin 5V, al JoyC y al OLED) sin juntarse con la salida del elevador. No programar con el interruptor en ON salvo que se haya comprobado que el SuperMini aísla VBUS de su pin 5V.
 - **JoyC:** retirar la celda (o desoldar sus contactos), dejar su interruptor original en ON o puentearlo, y alimentarlo por el pin de 5 V de entrada del conector HAT. Confirmar ese pin en el esquema de M5Stack antes de conectar. No dejar el cargador interno del JoyC conectado a ninguna celda.
 - **Presupuesto de potencia:** ESP32-C3 con radio (picos de unos 350 mA), 24 LED RGB a brillo reducido de un solo color, OLED y STM32 suman menos de unos 0,6 A a 5 V (≈3 W), dentro de los 5 W anunciados del elevador. Autonomía estimada del orden de 3–5 h con 1200 mAh; está por medir.
