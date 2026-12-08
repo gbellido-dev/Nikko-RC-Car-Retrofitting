@@ -117,3 +117,20 @@ Regenerados `front.stl`, `base.stl`, `bat_strap.stl` y las vistas. Eliminados `g
 | Junta base ∩ tapa | Solo contacto plano en z = 28,2 |
 
 Regenerados `front.stl`, `base.stl`, `lever.stl` (nuevo) y las vistas; nueva `vista_lateral.png`. Mallas cerradas, orientación coherente, una componente.
+
+## Revisión V4.6 — palancas finas tipo Nikko (8 de diciembre de 2026)
+
+- Se retira el plástico original de los sticks (cúpula + capuchón). Palanca impresa sobre el eje desnudo: cubo Ø9 × 5, varilla Ø5, bola Ø8.
+- Sin la cúpula, la tapa baja a `top_z = joy_z + 26` = 44 mm (antes 47,5). Ranuras estrechas 6,2 × 18 mm en la piel de 2,8 mm.
+- `gauge.stl` pasa a ser tres cubos de prueba del alojamiento del eje.
+- Supuestos sin medir: eje 3,6 × 2,6 × 4,5 mm, base a joy_z + 16,7, pivote a joy_z + 16,2.
+
+| Comprobación (intersección CSG) | Resultado |
+|---|---|
+| Tapa ∩ maquetas | Vacía, salvo contacto plano de los postes con el PCB del OLED (z = 37,5) |
+| Tapa ∩ ruleta / palancas en reposo | Vacía |
+| Palanca ±28° en su eje libre (izq. y der.) | Vacía; a 40° toca el extremo de la ranura |
+| Palanca izq. 2,5° en el eje bloqueado | Vacía; a 8° toca la ranura |
+| Junta base ∩ tapa | Solo contacto plano en z = 28,2 |
+
+Regenerados `front.stl`, `lever.stl`, `gauge.stl` y las vistas.

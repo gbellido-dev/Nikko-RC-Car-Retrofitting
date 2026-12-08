@@ -1,16 +1,21 @@
-// RC JoyC V4.5 - mm. Parametric prototype. Y+ = top; Z+ = front.
+// RC JoyC V4.6 - mm. Parametric prototype. Y+ = top; Z+ = front.
 part="assembly";
 $fn=48;
 W=126; H=96; R=10; wall=2.5; floor_t=2.8; Z=31; face=2.8; seam=Z-face; eps=.05;
 joy_y=-12.5; joy_z=18; // V4.5: JoyC lowered 5 mm; its battery holder (15.1 below the PCB) ends 0.1 above the floor
  joy_clear=.65; joy_mount_pitch_x=28; joy_mount_pitch_y=38; joy_hole_d=1.65;
 joy_hole_y=[23.5,-14.5]; joy_cap_d=16.5; joy_cap_h=4;
-// V4.5: printed levers press onto the JoyC caps; the slot acts on the lever skirt.
-lever_fit_d=joy_cap_d+.15; lever_od=19.4; lever_skirt=5; lever_stem=8; lever_stem_d=7.5; lever_top_d=13; lever_top_h=4;
-gate_width=lever_od+2.5; gate_length=lever_od+22.5; gate_th=5; gate_spacing=50;
+// V4.6: the JoyC plastic stick tops (dome + cap) are removed and replaced by thin Nikko-style levers
+// on the joystick stem. joy_caps=true shows the original plastics in the mock.
+// STEM DATA ARE ASSUMPTIONS: measure the bare stem (section, height) and set stem_* before printing.
+joy_caps=false; pivot_z=joy_z+16.2; stem_z=joy_z+16.7; stem_hole=[3.6,2.6]; stem_depth=4.5;
+lever_hub_d=9; lever_hub_h=5; lever_rod_d=5; lever_tip_d=8; lever_above=18;
+// Slot acts on the rod: play across (total), travel along (each side, at skin level).
+slot_play=1.2; slot_travel=6.5;
+gate_width=lever_rod_d+slot_play; gate_length=lever_rod_d+2*slot_travel; gate_spacing=50;
 // V4.4: closed top cover (hood). Skin top_t thick ends at top_z; stick limiters are cut in it, with
-// a local pad gate_th thick around each slot. V4.5: slot top at the cap underside (joy_z+30).
-top_z=joy_z+29.5; top_t=2.8; top_chamfer=3; 
+// a local pad gate_th thick around each slot. V4.6: thin levers, skin just above the lever hub.
+top_z=joy_z+26; top_t=2.8; gate_th=top_t; top_chamfer=3; 
 oled_y=31; oled_x=0; oled_pcb=[27.5,27.8]; oled_pitch=[23.5,23.8]; oled_window=[24.2,13.3]; oled_window_dy=2.098; oled_post_z=top_z-top_t-3.7;
 enc_x=34; enc_y=31; enc_pcb_x=36; enc_mount_d=7.6; enc_clip_z=top_z-top_t-8-1.6; // encoder clamped by its nut, body against the cover inner face
  enc_pitch_x=30; enc_pitch_y=23.4;
@@ -127,25 +132,30 @@ module enc_bar(){difference(){slab(enc_pitch_x+5.4,5.2,1.2,2.5);for(s=[-1,1])cyl
 module knob(){difference(){union(){cylinder(d=19,h=11);for(a=[0:15:345])rotate([0,0,a])at(9.2,0,0)cylinder(d=1.6,h=10);}
  intersection(){cyl(0,0,-eps,6.2,8.5);box(-.75,0,-eps,5.3,8,8.5);}
 }}
-// V4.5: stick lever. Origin at the skirt bottom (joy_z+30-lever_skirt in the assembly).
-module lever(){ch=lever_skirt+joy_cap_h+.1;difference(){union(){
-  cylinder(d=lever_od,h=ch+1.8);
-  cylinder(d=lever_stem_d,h=ch+1.8+lever_stem);
-  at(0,0,ch+1.8+lever_stem)hull(){cylinder(d=lever_top_d-2,h=lever_top_h);at(0,0,1)cylinder(d=lever_top_d,h=lever_top_h-2);}
-  at(0,0,ch+1.8-eps)cylinder(d1=lever_od-1,d2=lever_stem_d,h=3);
+// V4.6: thin lever. Hub on the bare joystick stem, rod through the slot, round tip.
+// Origin at the hub bottom (stem_z in the assembly). Prints upright, hub on the bed.
+function lever_len()=top_z+lever_above-stem_z;
+module lever(){difference(){union(){
+  cylinder(d=lever_hub_d,h=lever_hub_h);
+  at(0,0,lever_hub_h-eps)cylinder(d1=lever_hub_d,d2=lever_rod_d,h=1.5);
+  cylinder(d=lever_rod_d,h=lever_len()-lever_tip_d/2);
+  at(0,0,lever_len()-lever_tip_d/2)sphere(d=lever_tip_d);
  }
- cyl(0,0,-eps,lever_fit_d,ch+eps);
- at(0,0,-eps)cylinder(d1=lever_fit_d+.8,d2=lever_fit_d,h=.6);
+ at(0,0,-eps)linear_extrude(stem_depth+eps)square(stem_hole,center=true);
+ at(0,0,-eps)linear_extrude(.5,scale=[stem_hole[0]/(stem_hole[0]+.8),stem_hole[1]/(stem_hole[1]+.8)])square([stem_hole[0]+.8,stem_hole[1]+.8],center=true);
 }}
-module lever_print(){h=lever_skirt+joy_cap_h+.1+1.8+lever_stem+lever_top_h;translate([0,0,h])rotate([180,0,0])lever();}
-module levers(){for(x=[-33,33])at(x,joy_y,joy_z+30-lever_skirt)lever();}
+module lever_print(){lever();}
+module levers(){for(x=[-33,33])at(x,joy_y,stem_z)lever();}
+// V4.6: stem-fit test: three hubs with the socket at -0.2 / nominal / +0.2 mm.
+module gauge(){for(i=[0:2]){d=(i-1)*.2;at(-12+i*12,0,0)difference(){union(){cylinder(d=lever_hub_d,h=lever_hub_h);for(k=[0:i])rotate([0,0,-90+(k-i/2)*30])at(lever_hub_d/2,0,0)cylinder(d=1.6,h=1.5);}
+  at(0,0,-eps)linear_extrude(stem_depth+eps)square([stem_hole[0]+d,stem_hole[1]+d],center=true);}}}
 module joy_shim(h=1){difference(){cylinder(d=6,h=h);cyl(0,0,-eps,2.3,h+2*eps);}}
 module joy_gauge(){difference(){linear_extrude(2)difference(){rr(36,46,3);rr(19,31,2);}for(x=[-14,14],y=[-19,19])cyl(x,y,-eps,2.4,2+2*eps);}}
-module gauge(){difference(){slab(68,31,2,2.5);for(i=[0:2])at(-21+i*21,2,-eps)linear_extrude(2.5+2*eps)rr(17.5+i*1.5,20,2);for(i=[0:2])at(-21+i*21,-12,1.95)linear_extrude(.6)text(str(17.5+i*1.5),size=3,halign="center",valign="center");}}
 module switch_gauge(){difference(){slab(32,25,2,wall);at(0,0,-eps)cube([switch_w,switch_h,wall+2*eps],center=false);}}
 module gauge_ports(){difference(){slab(60,25,2,wall);cyl(-18,0,-eps,switch_hole_d,wall+2*eps);cyl(4,0,-eps,ant_d,wall+2*eps);at(20,0,-eps)linear_extrude(wall+2*eps)square([usb_w,usb_h],center=true);}}
 // Approximate envelopes are not printable geometry. Used to review packaging.
-module joy_mock(){color("#1c634b")at(0,joy_y,joy_z)linear_extrude(4.5)joy_profile();color("#777777")box(0,joy_y,joy_z-15.1,19,44,15.1);for(x=[-33,33]){color("#333940")cyl(x,joy_y,joy_z+4.5,40,3.7);for(a=[0:30:330])color("#26a9ec")at(x+17*cos(a),joy_y+17*sin(a),joy_z+8.2)cylinder(d=2.5,h=.7);color("#24272d")cyl(x,joy_y,joy_z+8.2,13.5,8);color("#343942")at(x,joy_y,joy_z+16.2)scale([1,1,.62])sphere(d=25);color("#999999")cyl(x,joy_y,joy_z+24,6,6);color("#454b50")cyl(x,joy_y,joy_z+30,joy_cap_d,4);}}
+module joy_mock(){color("#1c634b")at(0,joy_y,joy_z)linear_extrude(4.5)joy_profile();color("#777777")box(0,joy_y,joy_z-15.1,19,44,15.1);for(x=[-33,33]){color("#333940")cyl(x,joy_y,joy_z+4.5,40,3.7);for(a=[0:30:330])color("#26a9ec")at(x+17*cos(a),joy_y+17*sin(a),joy_z+8.2)cylinder(d=2.5,h=.7);color("#24272d")cyl(x,joy_y,joy_z+8.2,13.5,8);if(joy_caps){color("#343942")at(x,joy_y,joy_z+16.2)scale([1,1,.62])sphere(d=25);color("#999999")cyl(x,joy_y,joy_z+24,6,6);color("#454b50")cyl(x,joy_y,joy_z+30,joy_cap_d,4);}
+ else color("#999999")at(x,joy_y,pivot_z)linear_extrude(stem_z+stem_depth-pivot_z)square(stem_hole-[.1,.1],center=true);}}
 module pcb_mock(x,y,w,l,usb_dx=0,kind=0){color("#24654f")box(x,y,pcb_z,w,l,pcb_t);color("#b9bfc2")box(x+usb_dx,y-l/2+2,pcb_z+pcb_t,9,7,3.2);color("#32363c")box(x,y+3,pcb_z+pcb_t,kind==0?10:12,10,kind==0?4.7:2.5);}
 module oled_mock(){color("#176b83")box(oled_x,oled_y,oled_post_z-1.5,27.5,27.8,1.5);color("#151b22")box(oled_x,oled_y+2,oled_post_z,26.7,19.26,2.2);color("#35a8ce")box(oled_x,oled_y+oled_window_dy,oled_post_z+2.2,21.744,10.864,.1);}
 module enc_mock(){color("#255c46")box(enc_pcb_x,enc_y,enc_clip_z,24,20,1.6);color("#a6a7a5")box(enc_x,enc_y,enc_clip_z+1.6,12,12,8);color("#999999")cyl(enc_x,enc_y,enc_clip_z+9.6,7,8);color("#b2b4b6")cyl(enc_x,enc_y,enc_clip_z+17.6,6,9);}

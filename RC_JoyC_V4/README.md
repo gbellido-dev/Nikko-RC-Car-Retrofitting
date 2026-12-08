@@ -1,6 +1,6 @@
 # Mando RC JoyC V4 — documentación integral del proyecto
 
-**Revisión documental:** 8 de diciembre de 2026 · **CAD:** V4.5 (caja cerrada tipo Nikko de 47,5 mm, limitadores en la tapa, palancas impresas) · **Estado:** prototipo mecánico, electrónica y firmware pendientes de integración y ensayo físico.
+**Revisión documental:** 8 de diciembre de 2026 · **CAD:** V4.6 (caja cerrada tipo Nikko de 44 mm, ranuras en la tapa, palancas finas) · **Estado:** prototipo mecánico, electrónica y firmware pendientes de integración y ensayo físico.
 
 ![Vista del modelo CAD](vista_assembly.png)
 
@@ -47,7 +47,7 @@ Sistema CAD: X horizontal, Y+ hacia el canto superior, Z+ hacia el frontal. Unid
 
 | Elemento | Cota | Procedencia / estado |
 |---|---|---|
-| Cuerpo | 126 × 96 × 47,5 (base 28,2 + tapa 19,3); las palancas sobresalen 18,3 | V4.5 |
+| Cuerpo | 126 × 96 × 44 (base 28,2 + tapa 15,8); las palancas sobresalen 18 | V4.6 |
 | Pared / suelo / tapa (zona de ranuras) | 2,5 / 2,8 / 2,8 (5) | CAD; chaflán superior 3 |
 | Radio de esquinas | 10 | CAD |
 | Holgura nominal del labio | 0,35 por lado | CAD |
@@ -98,12 +98,12 @@ Sistema CAD: X horizontal, Y+ hacia el canto superior, Z+ hacia el frontal. Unid
 
 ### Restricción de los joysticks
 
-Se conservan los mecanismos y pulsadores del JoyC. **V4.4:** la tapa superior es una caja cerrada (estilo Nikko) que cubre toda la electrónica, y las ranuras limitadoras están talladas en la propia tapa. Alrededor de cada ranura la tapa engrosa a 5 mm por dentro, con la misma geometría que el antiguo `gate_deck` (V4.5: cara inferior a z = 42,5, superior a 47,5, justo bajo el capuchón). Desaparecen `gate_deck`, `center_cover`, columnas y tornillos M3×8. Los anillos RGB del JoyC quedan casi tapados: solo se ve luz por los extremos de las ranuras.
+Se conservan los mecanismos y pulsadores del JoyC. **V4.4:** la tapa superior es una caja cerrada (estilo Nikko) que cubre toda la electrónica, y las ranuras limitadoras están talladas en la propia tapa. Alrededor de cada ranura la tapa engrosa a 5 mm por dentro, con la misma geometría que el antiguo `gate_deck` (V4.6: piel de 2,8 mm a z = 41,2–44, ranuras estrechas para palancas finas). Desaparecen `gate_deck`, `center_cover`, columnas y tornillos M3×8. Los anillos RGB del JoyC quedan casi tapados: solo se ve luz por los extremos de las ranuras.
 
-- **V4.5, palancas impresas (`lever.stl`, ×2):** una copa que se encaja a presión sobre el capuchón del JoyC (Ø interior 16,65, parámetro `lever_fit_d`), con una falda de 5 mm por debajo del capuchón, vástago Ø7,5 y seta Ø13. La ranura actúa sobre la falda (Ø19,4). Dan el aspecto de palanca Nikko y permiten bajar la caja: la cúpula del JoyC impedía bajar la tapa si el tope seguía siendo el capuchón.
-- Izquierda vertical, derecha horizontal. Ranura nominal 21,9 × 41,9 mm (holgura lateral 1,25 por lado, ≈±7° en el eje bloqueado), espesor 5 mm, con chaflanes en ambas caras.
-- La altura de la tapa (`top_z`) y el ancho de ranura (`gate_width`) son parámetros. Para ajustes finos de altura, arandelas `joy_shim` bajo el JoyC (cada una sube la falda de la palanca 1 mm en la ranura; hay 4,5 mm de solape). Medir el capuchón real con `gauge.stl` antes de imprimir las palancas; si quedan flojas, una gota de pegamento o cinta fina.
-- El diámetro del capuchón de 16,5 mm usado en CAD es una hipótesis, y la carrera teórica de ±11,25 mm no es una medida real. Medir con `gauge.stl` antes de imprimir y comprobar altura, bloqueo del movimiento diagonal, retorno y pulsación en todo el recorrido. Los ejes no usados se ignoran también por software.
+- **V4.6, palancas finas tipo Nikko (`lever.stl`, ×2):** se retira el plástico original de cada stick del JoyC (cúpula + capuchón) y se encaja en el eje desnudo una palanca impresa: cubo Ø9 × 5 con alojamiento para el eje, varilla Ø5 y bola Ø8. Sobresale 18 mm de la tapa.
+- Izquierda vertical, derecha horizontal. Ranura estrecha 6,2 × 18 mm en la piel de la tapa (2,8 mm), que actúa sobre la varilla: ≈±4° en el eje bloqueado; en el eje libre la palanca llega a ±28° sin tocar (topa hacia ±35°, el tope real lo pone el propio joystick).
+- **Medidas supuestas, hay que medir:** sección del eje desnudo 3,6 × 2,6 mm, profundidad 4,5 mm, base del eje a 16,7 mm sobre el PCB del JoyC (`stem_hole`, `stem_depth`, `stem_z`). `gauge.stl` son tres cubos de prueba con el alojamiento a −0,2 / nominal / +0,2 mm (marcados con 1, 2 y 3 puntos) para elegir el ajuste. Si el eje es redondo, con estrías o en D, hay que cambiar el alojamiento: mándame foto o medida.
+- Parámetros: `top_z`, `slot_play`, `slot_travel`, `lever_rod_d`, `lever_above`. `joy_caps = true` muestra los plásticos originales en la maqueta. Los anillos RGB quedan tapados. Los ejes no usados se ignoran también por software.
 
 ### Impresión y montaje
 
@@ -303,9 +303,9 @@ Todos los STL están en mm. OpenSCAD es el formato fuente paramétrico original;
 | bat_strap.stl | 1 | Brida de batería: lengüeta bajo el gancho de la pared + un M2 (V4.4) |
 | pcb_clip.stl | 4 | Clips de fijación de las placas USB |
 | knob.stl | 1 | Ruleta eje D |
-| lever.stl | 2 | Palanca que se encaja sobre cada capuchón del JoyC (V4.5); imprime con la seta en la cama, sin soportes |
+| lever.stl | 2 | Palanca fina sobre el eje desnudo del joystick (V4.6); imprime de pie, cubo en la cama |
 | joy_shim.stl | según ajuste | Arandela de 1 mm para el apoyo del JoyC |
-| gauge.stl | 1 | Galga guía/capuchón |
+| gauge.stl | 1 | Tres cubos de prueba del alojamiento del eje (V4.6) |
 | gauge_ports.stl | 1 | Galga USB, antena, interruptor |
 | joy_gauge.stl | 1 | Galga fijaciones JoyC |
 
@@ -327,7 +327,7 @@ El parámetro `part` permite elegir todas las piezas; para visualizar conjunto u
 
 La revisión V4 anterior comprobó 18 mallas cerradas, orientación coherente, volumen positivo, una componente conexa por archivo y una intersección CSG vacía de las mitades antes de la junta intencionada. Se corrigió una interferencia detectada entre refuerzo de antena y soporte de encoder. Ver [informe original](VALIDACION.md) y [verificación de empaquetado](VERIFICACION_PAQUETE.md). No equivale a prueba de ajuste real ni a validación de esfuerzos.
 
-- [ ] Medir con calibre capuchón, diámetro del eje, recorrido, altura de guía, agujeros y apoyo JoyC.
+- [ ] Medir con calibre el eje desnudo del joystick (sección, altura), recorrido, altura de guía, agujeros y apoyo JoyC.
 - [ ] Imprimir las tres galgas y probar separadores/restrictores; confirmar retorno libre y pulsación en todos los puntos.
 - [ ] Medir encoder, rosca/altura, interruptor, antena, cargador, conectores USB, cableado e insertos.
 - [ ] Ensayar montaje sin batería y sin forzar; comprobar acceso a tornillos y conexiones, posibles interferencias y estabilidad mecánica.
