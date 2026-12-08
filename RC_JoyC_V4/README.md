@@ -1,6 +1,6 @@
 # Mando RC JoyC V4 — documentación integral del proyecto
 
-**Revisión documental:** 5 de diciembre de 2026 · **CAD:** V4.3 (limitadores en una sola pieza, menos piezas sueltas) · **Estado:** prototipo mecánico, electrónica y firmware pendientes de integración y ensayo físico.
+**Revisión documental:** 8 de diciembre de 2026 · **CAD:** V4.4 (tapa superior cerrada tipo Nikko con los limitadores integrados) · **Estado:** prototipo mecánico, electrónica y firmware pendientes de integración y ensayo físico.
 
 ![Vista del modelo CAD](vista_assembly.png)
 
@@ -47,8 +47,8 @@ Sistema CAD: X horizontal, Y+ hacia el canto superior, Z+ hacia el frontal. Unid
 
 | Elemento | Cota | Procedencia / estado |
 |---|---|---|
-| Cuerpo | 126 × 96 × 31 | Diseño V4 |
-| Pared / suelo / frontal | 2,5 / 2,8 / 2,8 | CAD |
+| Cuerpo | 126 × 96 × 55,5 (base 28,2 + tapa 27,3); capuchones sobresalen ≈1,5 | V4.4 |
+| Pared / suelo / tapa (zona de ranuras) | 2,5 / 2,8 / 2,8 (5) | CAD; chaflán superior 3 |
 | Radio de esquinas | 10 | CAD |
 | Holgura nominal del labio | 0,35 por lado | CAD |
 | JoyC, envolvente del plano | 106 × 57 × 49,1 (con palancas y portabatería) | Plano aportado; ficha web indica 100 × 55 × 50, por lo que verificar físicamente |
@@ -81,33 +81,32 @@ Sistema CAD: X horizontal, Y+ hacia el canto superior, Z+ hacia el frontal. Unid
 
 | Elemento | Fijación |
 |---|---|
-| JoyC | Cuatro postes con agujero piloto Ø1,65, tornillos M2 provisionales; tapa central opcional con sus separadores integrados |
-| OLED | Cuatro postes; fijar por PCB sin presionar el cristal |
-| Encoder | Casquillo roscado por el taladro Ø7,6 del frontal, con la tuerca y arandela que trae el HW-040; ruleta impresa. Sin bridas ni postes (V4.3) |
+| JoyC | Cuatro postes con agujero piloto Ø1,65, tornillos M2 provisionales; queda totalmente cubierto por la tapa |
+| OLED | Cuatro postes colgados de la tapa, con rebaje para no tocar el cristal; fijar por PCB |
+| Encoder | Casquillo roscado por el taladro Ø7,6 de la tapa, con la tuerca y arandela que trae el HW-040; ruleta impresa. Sin bridas ni postes (V4.3) |
 | ESP32 y cargador | Cunas independientes, dos clips por placa; evitar componentes y soldaduras |
-| Batería | Alojamiento bajo la palanca izquierda, junto al cargador; almohadilla de espuma adhesiva de 1 mm y brida `bat_strap.stl` con dos tornillos M2. Acceso desmontando frontal/JoyC |
+| Batería | Alojamiento bajo la palanca izquierda, junto al cargador; almohadilla de espuma adhesiva de 1 mm y brida `bat_strap.stl`: lengüeta bajo un gancho de la pared lateral y un tornillo M2 (V4.4). Acceso desmontando tapa/JoyC |
 | Antena | Conector de panel roscado y arandelas |
 | Interruptor | Casquillo roscado por el taladro Ø6,4 con tuerca y arandela por fuera; la arandela de lengüeta antigiro puede doblarse plana o quitarse |
-| Carcasa | Cuatro insertos M3 en frontal, piloto Ø4,2 × 5,2; tornillos desde fondo |
+| Carcasa | Cuatro insertos M3 al pie de las columnas de la tapa, piloto Ø4,2 × 5,2; tornillos M3×25 desde el fondo |
 | Cableado | Guías de cable; divisor de batería en el propio cableado (termorretráctil) o en el interruptor; mantener separado de palancas y tornillos |
 
 ![Base](vista_base.png)
-![Interior del frontal](vista_front_inside.png)
+![Interior de la tapa](vista_front_inside.png)
 
-![Alojamiento de batería V4.1, JoyC transparente](vista_bateria.png)
+![Alojamiento de batería, brida con gancho, JoyC transparente](vista_bateria.png)
 
 ### Restricción de los joysticks
 
-Se conservan los mecanismos, luces y pulsadores del JoyC. **V4.3:** los dos limitadores, sus cuatro columnas de 19,5 mm y un puente inferior forman una sola pieza, `gate_deck.stl`. Se fija con cuatro tornillos M3×8 desde el interior del frontal, que roscan en insertos de latón (Ø4,2 × 5,2) en la base de las columnas. No queda ninguna pieza suelta por fuera y no hacen falta tuercas.
+Se conservan los mecanismos y pulsadores del JoyC. **V4.4:** la tapa superior es una caja cerrada (estilo Nikko) que cubre toda la electrónica, y las ranuras limitadoras están talladas en la propia tapa. Alrededor de cada ranura la tapa engrosa a 5 mm por dentro, con la misma geometría que el antiguo `gate_deck` (cara inferior a z = 50,5, superior a 55,5). Desaparecen `gate_deck`, `center_cover`, columnas y tornillos M3×8. Los anillos RGB del JoyC quedan casi tapados: solo se ve luz por los extremos de las ranuras.
 
-- Los limitadores actúan sobre el capuchón, no sobre el eje: izquierdo vertical y derecho horizontal. Ranura nominal 19 × 39 mm, espesor 5 mm, distancia entre tornillos 50 mm.
-- El puente va por el borde inferior para no tapar la pantalla al mirarla en ángulo (`deck_bridge = "bottom"`). Puede pasarse arriba (`"top"`) o quitarse (`"none"`, dos piezas).
-- La altura (`spacer_h`) y el ancho de ranura (`gate_width`) son parámetros. Si la altura no es correcta, se reimprime solo esta pieza. Para ajustes pequeños, arandelas bajo las columnas.
+- Los limitadores actúan sobre el capuchón, no sobre el eje: izquierdo vertical y derecho horizontal. Ranura nominal 19 × 39 mm, espesor 5 mm, con chaflanes en ambas caras.
+- La altura de la tapa (`top_z`) y el ancho de ranura (`gate_width`) son parámetros. Para ajustes finos de altura, arandelas `joy_shim` bajo el JoyC (cada una sube el capuchón 1 mm respecto a la ranura).
 - El diámetro del capuchón de 16,5 mm usado en CAD es una hipótesis, y la carrera teórica de ±11,25 mm no es una medida real. Medir con `gauge.stl` antes de imprimir y comprobar altura, bloqueo del movimiento diagonal, retorno y pulsación en todo el recorrido. Los ejes no usados se ignoran también por software.
 
 ### Impresión y montaje
 
-PETG, 0,20 mm de capa, cuatro perímetros, 25–35 % de relleno, cinco capas superiores e inferiores. Base plana sobre cama, frontal STL ya orientado con cara exterior abajo, guías y galgas planas. Usar soportes locales en huecos laterales si se necesitan. Imprimir primero `gauge.stl`, `gauge_ports.stl` y `joy_gauge.stl`. Ajustar `spacer_h` y `gate_width` según las galgas antes de imprimir `gate_deck.stl`. Revisar longitudes de tornillos e insertos con las unidades reales. Procedimiento detallado en [LEEME.md](LEEME.md).
+PETG, 0,20 mm de capa, cuatro perímetros, 25–35 % de relleno, cinco capas superiores e inferiores. Base plana sobre cama; tapa (`front.stl`) ya orientada con la cara exterior en la cama, sin soportes (chaflán a 37°); galgas planas. Usar soportes locales en huecos laterales si se necesitan. Imprimir primero `gauge.stl`, `gauge_ports.stl` y `joy_gauge.stl`. Ajustar `top_z` y `gate_width` según las galgas antes de imprimir `front.stl` (tapa). Revisar longitudes de tornillos e insertos con las unidades reales. Procedimiento detallado en [LEEME.md](LEEME.md).
 
 ## 4. Alimentación y puertos USB
 
@@ -299,10 +298,8 @@ Todos los STL están en mm. OpenSCAD es el formato fuente paramétrico original;
 | Archivo | Cantidad a imprimir | Función |
 |---|---:|---|
 | base.stl | 1 | Trasera con soportes, puertos y alojamiento de batería |
-| front.stl | 1 | Frontal y labio, orientado para impresión (V4.3: sin postes de encoder) |
-| gate_deck.stl | 1 | Ambos limitadores + columnas + puente en una pieza; 4 insertos M3 (V4.3) |
-| center_cover.stl | 1 opcional | Tapa central JoyC con sus 4 separadores de 5 mm integrados (V4.3) |
-| bat_strap.stl | 1 | Brida de batería, dos M2 en los postes del alojamiento |
+| front.stl | 1 | Tapa superior cerrada (V4.4): paredes, labio, ranuras limitadoras, ventana OLED, taladro encoder, 4 columnas con insertos M3. Orientada para imprimir |
+| bat_strap.stl | 1 | Brida de batería: lengüeta bajo el gancho de la pared + un M2 (V4.4) |
 | pcb_clip.stl | 4 | Clips de fijación de las placas USB |
 | knob.stl | 1 | Ruleta eje D |
 | joy_shim.stl | según ajuste | Arandela de 1 mm para el apoyo del JoyC |
@@ -310,7 +307,7 @@ Todos los STL están en mm. OpenSCAD es el formato fuente paramétrico original;
 | gauge_ports.stl | 1 | Galga USB, antena, interruptor |
 | joy_gauge.stl | 1 | Galga fijaciones JoyC |
 
-**Piezas de montaje: de 21 (V4.2) a 10.** `gate_deck` sustituye a 2 guías + 4 separadores (y a sus variantes), `center_cover` absorbe sus 4 separadores, y las 2 bridas del encoder desaparecen porque se sujeta con su tuerca. Las galgas son piezas de prueba, no de montaje.
+**Piezas de montaje: de 21 (V4.2) a 8 (V4.4):** base, tapa, ruleta, brida y 4 clips (+ `joy_shim` si hace falta). La tapa absorbe limitadores, columnas, puente y tapa central. Las galgas son piezas de prueba, no de montaje.
 
 Otros archivos: `RECEPTOR.md` (ESC, servo y conexión propuesta del receptor), `LEEME.md` (montaje original), `VALIDACION.md` (informe digital anterior), `fitcheck.log` (resultado original CSG), cinco PNG de vistas CAD, `referencias/` (capturas y planos facilitados), `diagnostico_joyc.ino` (ejemplo de prueba), `VERIFICACION_PAQUETE.md` (comprobación de STL empaquetados). El ZIP contiene todos los archivos de esta tabla.
 
@@ -319,10 +316,10 @@ Exportación mediante OpenSCAD:
 ```bash
 openscad -o base.stl -D 'part="base"' RC_JoyC_V4.scad
 openscad -o front.stl -D 'part="front"' RC_JoyC_V4.scad
-openscad -o gate_deck.stl -D 'part="gate_deck"' RC_JoyC_V4.scad
+openscad -o bat_strap.stl -D 'part="bat_strap"' RC_JoyC_V4.scad
 ```
 
-El parámetro `part` permite elegir todas las piezas; para visualizar conjunto usar `assembly`, para distribución `interior` y para despiece `exploded`. Ajustar `W`, `H`, `Z`, `joy_y`, `joy_z`, `gate_width`, `gate_length`, `spacer_h`, dimensiones de puertos y posiciones de PCB. La geometría de los componentes electrónicos en las vistas es una aproximación, no CAD de fabricante. Al editar, reexportar y volver a validar las piezas afectadas.
+El parámetro `part` permite elegir todas las piezas; para visualizar conjunto usar `assembly`, para distribución `interior` y para despiece `exploded`. Ajustar `W`, `H`, `Z`, `top_z`, `joy_y`, `joy_z`, `gate_width`, `gate_length`, dimensiones de puertos y posiciones de PCB. La geometría de los componentes electrónicos en las vistas es una aproximación, no CAD de fabricante. Al editar, reexportar y volver a validar las piezas afectadas.
 
 ## 12. Validación y plan de pruebas
 

@@ -76,3 +76,24 @@ Regenerados `base.stl`, `bat_strap.stl` y `gauge_ports.stl`.
 | Junta base ∩ frontal | Vacía |
 
 Regenerados `front.stl`, `gate_deck.stl` y `center_cover.stl`, y las vistas de conjunto, despiece, interior y frontal.
+
+
+## Revisión V4.4 — tapa superior cerrada (8 de diciembre de 2026)
+
+- `front.stl` pasa a ser una tapa cerrada tipo caja (estilo Nikko): paredes de 2,5 mm desde la junta (z = 28,2) hasta z = 55,5, chaflán superior de 3 mm, piel de 2,8 mm.
+- Las ranuras limitadoras (19 × 39, chaflanes) están en la propia tapa, con un engrosamiento interior a 5 mm alrededor de cada ranura: misma geometría y altura que el `gate_deck` V4.3. Se eliminan `gate_deck`, `center_cover` y sus tornillos.
+- OLED y encoder suben a la cara interior de la tapa (`oled_post_z`, `enc_clip_z` derivados de `top_z`). Rebaje en los postes del OLED para no tocar el cristal (la maqueta V4.3 lo tocaba).
+- Columnas de la carcasa hasta la piel, insertos M3 al pie (sin cambio en la base ni en los M3×25).
+- Corregido fallo heredado de V4.2: el extremo izquierdo de la brida de batería quedaba dentro de la pared de la base (y sobresalía 1,5 mm por fuera). Ahora es una lengüeta bajo un gancho moldeado en la pared, con un solo M2 en el poste derecho.
+- Piezas de montaje: de 10 a 8.
+
+| Comprobación (intersección CSG) | Resultado |
+|---|---|
+| Tapa ∩ JoyC, placas, encoder, interruptor, batería, antena (maquetas) | Vacía |
+| Tapa ∩ OLED | Solo contacto plano (postes sobre el PCB, z = 49) |
+| Tapa ∩ ruleta | Vacía |
+| Tapa ∩ palanca izq./der. inclinada ±18° en su eje libre | Vacía |
+| Junta base ∩ tapa | Solo contacto plano en z = 28,2 |
+| Brida ∩ base | Vacía |
+
+Regenerados `front.stl`, `base.stl`, `bat_strap.stl` y las vistas. Eliminados `gate_deck.stl`, `center_cover.stl` y `vista_gate_deck.png`.
