@@ -134,3 +134,8 @@ Regenerados `front.stl`, `base.stl`, `lever.stl` (nuevo) y las vistas; nueva `vi
 | Junta base ∩ tapa | Solo contacto plano en z = 28,2 |
 
 Regenerados `front.stl`, `lever.stl`, `gauge.stl` y las vistas.
+
+## Revisión V4.7 — sin encoder (8 de diciembre de 2026)
+
+- Se elimina el encoder HW-040 y su ruleta: taladro de la tapa, maqueta y `knob.stl`. Los menús se manejan con las palancas (firmware emisor v0.2.0, módulo `nav`), solo con el coche desarmado. Quedan libres los GPIO 6, 7 y 10.
+- Tapa ∩ maquetas: vacía, salvo el contacto plano de los postes con el PCB del OLED. Tapa ∩ palancas en reposo: vacía. `front.stl` regenerado (malla cerrada, una componente).

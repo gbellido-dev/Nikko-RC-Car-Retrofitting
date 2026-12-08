@@ -195,6 +195,7 @@ uint16_t servoUs() { return servoOut; }
 float throttle() { return thr; }
 float steer() { return str; }
 bool inputValid() { return joyc && joyc->ok(); }
+uint8_t buttons() { return lastBtn; }
 
 uint8_t armHoldPercent(uint32_t now) {
   if (st != DISARMED || !leftSince || leftConsumed) return 0;

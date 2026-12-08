@@ -3,15 +3,13 @@
 #pragma once
 #include <stdint.h>
 
-#define FW_VERSION "0.1.0"
+#define FW_VERSION "0.2.0"
 
 // --- Pines ESP32-C3 SuperMini ---------------------------------------------
 // Evitar GPIO 2, 8 y 9 (strapping / LED / BOOT).
 constexpr int PIN_SDA = 4;
 constexpr int PIN_SCL = 5;
-constexpr int PIN_ENC_CLK = 6;
-constexpr int PIN_ENC_DT = 7;
-constexpr int PIN_ENC_SW = 10;
+// GPIO 6, 7 y 10 quedan libres (antes encoder).
 constexpr int PIN_VBAT = 0;  // ADC1_CH0, divisor 100k/47k desde B+
 
 constexpr uint32_t I2C_HZ = 400000;
@@ -37,9 +35,14 @@ constexpr uint8_t BTN_MASK_LEFT = 0x10;   // bit 4 (PDF), verificar
 constexpr uint8_t JOYC_AXIS_MAX = 200;    // valores normalizados 0..200
 constexpr uint8_t JOYC_MAX_ERRORS = 3;    // lecturas fallidas seguidas => entrada inválida
 
-// --- Encoder HW-040 --------------------------------------------------------
-constexpr int ENC_STEPS_PER_DETENT = 4;  // 2 en algunas unidades
-constexpr bool ENC_REVERSE = false;
+// --- Navegación con las palancas (sin encoder) -----------------------------
+constexpr float NAV_THRESHOLD = 0.5f;   // deflexión para dar un paso
+constexpr float NAV_RELEASE = 0.3f;     // volver por debajo para rearmar
+constexpr float NAV_FAST = 0.9f;        // a fondo: repetición rápida
+constexpr uint32_t NAV_REPEAT_DELAY_MS = 450;
+constexpr uint32_t NAV_REPEAT_MS = 180;
+constexpr uint32_t NAV_REPEAT_FAST_MS = 70;
+constexpr bool NAV_INVERT_Y = false;    // si arriba baja en las listas
 constexpr uint32_t LONG_PRESS_MS = 600;
 
 // --- Batería del mando (1S) ------------------------------------------------

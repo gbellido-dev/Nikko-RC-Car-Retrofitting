@@ -1,6 +1,6 @@
 # Mando RC JoyC V4 — documentación integral del proyecto
 
-**Revisión documental:** 8 de diciembre de 2026 · **CAD:** V4.6 (caja cerrada tipo Nikko de 44 mm, ranuras en la tapa, palancas finas) · **Estado:** prototipo mecánico, electrónica y firmware pendientes de integración y ensayo físico.
+**Revisión documental:** 8 de diciembre de 2026 · **CAD:** V4.7 (caja cerrada tipo Nikko de 44 mm, palancas finas, sin encoder: los menús se manejan con las palancas) · **Estado:** prototipo mecánico, electrónica y firmware pendientes de integración y ensayo físico.
 
 ![Vista del modelo CAD](vista_assembly.png)
 
@@ -29,7 +29,6 @@ La V4 sustituye los HW-504 por el módulo M5Stack JoyC disponible y el XIAO por 
 | Antena 2,4 GHz y latiguillo | 1 | Conector de panel SMA/RP-SMA según unidad, no intercambiarlos sin comprobar compatibilidad |
 | Cargador y elevador LX-LCBST | 1 | USB-C exclusivamente para carga, salida ajustable a 5 V |
 | OLED SSD1306 | 1 | 0,96 pulgadas, 128 × 64, bicolor amarillo/azul, 4 pines I2C |
-| Encoder HW-040 (KY-040) | 1 | Incremental bidireccional, pulsación central, 20 pulsos/vuelta anunciados |
 | Interruptor general | 1 | Palanca miniatura **MTS-202 (DPDT, ON-ON, con enclavamiento)**, 6 pines; polo 1 corta 5 V a las cargas, polo 2 corta el divisor. **No usar MTS-223** (retorno automático) |
 | Resistencias 100 kΩ y 47 kΩ | 1 de cada | Divisor de tensión de batería del mando |
 | Condensador 100 nF | 1 | Filtrado ADC |
@@ -64,9 +63,6 @@ Sistema CAD: X horizontal, Y+ hacia el canto superior, Z+ hacia el frontal. Unid
 | OLED área visible / activa | 23,744 × 12,864 / 21,744 × 10,864 | Plano |
 | OLED fijaciones | 23,5 × 23,8, agujeros Ø2 | Plano |
 | OLED ventana CAD | 24,2 × 13,3, desplazada +2,098 en Y desde centro PCB | CAD |
-| Encoder PCB | 24 × 20 | Imagen aportada; otras cotas comerciales inconsistentes |
-| Encoder montaje / eje D | Ø7,6 / nominal Ø6 | CAD, provisional; rosca y altura por comprobar |
-| Ruleta | Ø20 máx. × 11 de alto (Ø19 cuerpo) | CAD |
 | Interruptor | Taladro Ø6,4 en el canto superior; cuerpo 11,6 × 12,8 × 10,2 + pines 4 | V4.2, cotas del plano del fabricante; comprobar rosca y longitud del casquillo |
 | Antena | Ø6,6; asiento reforzado de unos 3,6 | CAD, provisional |
 | USB-C (dos huecos) | 13,8 × 8, alivio exterior 16 × 9,5 | CAD, incluye espacio para clavija |
@@ -83,7 +79,6 @@ Sistema CAD: X horizontal, Y+ hacia el canto superior, Z+ hacia el frontal. Unid
 |---|---|
 | JoyC | Cuatro postes con agujero piloto Ø1,65, tornillos M2 provisionales; queda totalmente cubierto por la tapa |
 | OLED | Cuatro postes colgados de la tapa, con rebaje para no tocar el cristal; fijar por PCB |
-| Encoder | Casquillo roscado por el taladro Ø7,6 de la tapa, con la tuerca y arandela que trae el HW-040; ruleta impresa. Sin bridas ni postes (V4.3) |
 | ESP32 y cargador | Cunas independientes, dos clips por placa; evitar componentes y soldaduras |
 | Batería | Alojamiento bajo la palanca izquierda, junto al cargador; almohadilla de espuma adhesiva de 1 mm y brida `bat_strap.stl`: lengüeta bajo un gancho de la pared lateral y un tornillo M2 (V4.4). Acceso desmontando tapa/JoyC |
 | Antena | Conector de panel roscado y arandelas |
@@ -122,7 +117,7 @@ flowchart LR
   C -->|VO+ 5 V| S1[Interruptor polo 1]
   S1 -->|5 V conmutado| ESP[ESP32-C3 pin 5V]
   S1 -->|5 V conmutado| J[JoyC 5 V]
-  ESP -->|3V3| O[OLED + encoder]
+  ESP -->|3V3| O[OLED]
   B -->|B+| S2[Interruptor polo 2] --> D[Divisor 100k/47k] -->|GPIO0| ESP
   PROG[USB-C PROG] --> ESP
 ```
@@ -130,7 +125,7 @@ flowchart LR
 **Dónde va el interruptor: en la salida de 5 V (VO+) del LX-LCBST, no entre la batería y el cargador.**
 
 - La batería debe quedar siempre unida a `B+`/`B-` del cargador. Así se carga por USB-C con el mando apagado, y la protección de la celda y del cargador siguen actuando. Cortar entre la celda y `B+` impediría cargar estando en OFF y dejaría el cargador sin celda mientras está activo.
-- Con el interruptor en VO+, en OFF quedan sin alimentación el ESP32, el JoyC, el OLED y el encoder.
+- Con el interruptor en VO+, en OFF quedan sin alimentación el ESP32, el JoyC y el OLED.
 - **El segundo polo** desconecta el divisor de medida de B+. En OFF, la batería no inyecta tensión en el GPIO0 del ESP32 apagado y se elimina el consumo del divisor (~28 µA).
 - **Consumo en OFF:** el elevador del LX-LCBST sigue activo con la salida en vacío. Hay que medir la corriente de la batería con el mando apagado. Con 0,5 mA, una celda de 1200 mAh se vaciaría en unos 100 días; por eso la celda debe llevar PCM (corte por sobredescarga), o debe usarse la variante del módulo con protección contra descarga. Si el consumo resultara alto, cargar el mando antes de guardarlo mucho tiempo.
 - **Conexión del interruptor MTS-202** (dos polos, 6 pines en dos columnas de tres; el central de cada columna es el común):
@@ -156,7 +151,7 @@ Según las fotografías comerciales aportadas: entrada recomendada 5 V (rango an
 - No puentear el punto T ni modificar protecciones sin esquema fiable. Usar una única ruta de carga y una celda en buen estado.
 - Ajustar la salida a 5 V con multímetro antes de conectar y verificar estabilidad con carga y picos del ESP32/RGB.
 - Cargar con mando apagado hasta verificar si existe power path y terminación correcta de carga. Programar con el interruptor en OFF (desconecta la salida del elevador); no conectar dos fuentes de 5 V directamente.
-- Comprobar que el interruptor corta todos los consumos del mando (JoyC, ESP32, OLED, encoder y divisor). Medir la corriente de batería en OFF, que se debe al elevador en reposo.
+- Comprobar que el interruptor corta todos los consumos del mando (JoyC, ESP32, OLED y divisor). Medir la corriente de batería en OFF, que se debe al elevador en reposo.
 - Confirmar niveles I2C y pull-ups; si el JoyC opera con lógica de 5 V, emplear adaptación de nivel bidireccional. Los GPIO del ESP32 no toleran 5 V.
 - Mantener la celda y el cargador aislados de tornillos, cables pelados y calor; medir temperatura durante carga y operación antes de usar carcasa cerrada. La autonomía no está medida.
 
@@ -169,8 +164,7 @@ Según las fotografías comerciales aportadas: entrada recomendada 5 V (rango an
 | I2C SDA | GPIO 4 |
 | I2C SCL | GPIO 5 |
 | OLED VCC | 3V3 |
-| Encoder CLK / DT / SW | GPIO 6 / 7 / 10 |
-| Encoder VCC | 3V3 |
+| GPIO 6 / 7 / 10 | Libres (encoder eliminado en V4.7) |
 | Medida batería | GPIO 0, ADC1 |
 
 Asignación provisional para la variante de SuperMini de la foto, no para el antiguo XIAO. Confirmar pinout real y pines reservados; no conectar VCC del JoyC sin verificar. Alimentar encoder a 3,3 V para evitar pull-ups a 5 V. El HW-040 es digital, no analógico, a pesar de la descripción comercial.
@@ -226,12 +220,12 @@ El OLED tiene zonas físicas fijas de color amarillo/azul. Adaptar tipografía y
 | Dirección | Palanca derecha, eje X |
 | Armar | Mantener pulsador izquierdo 2 s, solo con enlace y acelerador neutro |
 | Desarmar | Pulsador derecho, inmediato |
-| Navegar | Girar encoder en ambos sentidos |
-| Seleccionar / confirmar | Pulsación corta encoder |
-| Retroceder | Pulsación larga encoder |
+| Navegar | Palanca izquierda abajo/arriba o derecha a los lados (solo desarmado); mantener repite |
+| Seleccionar / confirmar | Apretar la palanca derecha (corta) |
+| Retroceder | Mantener apretada la palanca derecha |
 | Pairing | Exclusivamente desde menú OLED, desarmado |
 
-| RGB JoyC (ambos anillos) | Estado |
+| RGB JoyC (ambos anillos; con la tapa cerrada V4.4+ quedan tapados, el estado se ve en el OLED) | Estado |
 |---|---|
 | Apagado | Sin receptor conectado, fuera de búsqueda |
 | Azul intermitente | Buscando receptores / pairing |
@@ -261,7 +255,7 @@ Arranque siempre desarmado. El receptor debe imponer la seguridad localmente inc
 
 ## 9. Menús del OLED
 
-Pantalla de inicio con estado de enlace/armado, baterías TX/RX, RSSI, frecuencia y valores de conducción. Encoder para navegar y editar; desplazamiento vertical de opciones; almacenar cambios confirmados en memoria no volátil NVS. No escribir NVS continuamente durante la conducción.
+Pantalla de inicio con estado de enlace/armado, baterías TX/RX, RSSI, frecuencia y valores de conducción. Las palancas navegan y editan con el coche desarmado (V4.7, sin encoder); desplazamiento vertical de opciones; almacenar cambios confirmados en memoria no volátil NVS. No escribir NVS continuamente durante la conducción.
 
 | Menú | Opciones acordadas |
 |---|---|
@@ -299,17 +293,16 @@ Todos los STL están en mm. OpenSCAD es el formato fuente paramétrico original;
 | Archivo | Cantidad a imprimir | Función |
 |---|---:|---|
 | base.stl | 1 | Trasera con soportes, puertos y alojamiento de batería |
-| front.stl | 1 | Tapa superior cerrada (V4.4): paredes, labio, ranuras limitadoras, ventana OLED, taladro encoder, 4 columnas con insertos M3. Orientada para imprimir |
+| front.stl | 1 | Tapa superior cerrada (V4.4): paredes, labio, ranuras limitadoras, ventana OLED, 4 columnas con insertos M3. Orientada para imprimir |
 | bat_strap.stl | 1 | Brida de batería: lengüeta bajo el gancho de la pared + un M2 (V4.4) |
 | pcb_clip.stl | 4 | Clips de fijación de las placas USB |
-| knob.stl | 1 | Ruleta eje D |
 | lever.stl | 2 | Palanca fina sobre el eje desnudo del joystick (V4.6); imprime de pie, cubo en la cama |
 | joy_shim.stl | según ajuste | Arandela de 1 mm para el apoyo del JoyC |
 | gauge.stl | 1 | Tres cubos de prueba del alojamiento del eje (V4.6) |
 | gauge_ports.stl | 1 | Galga USB, antena, interruptor |
 | joy_gauge.stl | 1 | Galga fijaciones JoyC |
 
-**Piezas de montaje: de 21 (V4.2) a 10 (V4.5):** base, tapa, 2 palancas, ruleta, brida y 4 clips (+ `joy_shim` si hace falta). La tapa absorbe limitadores, columnas, puente y tapa central. Las galgas son piezas de prueba, no de montaje.
+**Piezas de montaje: de 21 (V4.2) a 9 (V4.7):** base, tapa, 2 palancas, brida y 4 clips (+ `joy_shim` si hace falta). La tapa absorbe limitadores, columnas, puente y tapa central; sin encoder no hay ruleta. Las galgas son piezas de prueba, no de montaje.
 
 Otros archivos: `RECEPTOR.md` (ESC, servo y conexión propuesta del receptor), `LEEME.md` (montaje original), `VALIDACION.md` (informe digital anterior), `fitcheck.log` (resultado original CSG), cinco PNG de vistas CAD, `referencias/` (capturas y planos facilitados), `diagnostico_joyc.ino` (ejemplo de prueba), `VERIFICACION_PAQUETE.md` (comprobación de STL empaquetados). El ZIP contiene todos los archivos de esta tabla.
 
@@ -329,7 +322,7 @@ La revisión V4 anterior comprobó 18 mallas cerradas, orientación coherente, v
 
 - [ ] Medir con calibre el eje desnudo del joystick (sección, altura), recorrido, altura de guía, agujeros y apoyo JoyC.
 - [ ] Imprimir las tres galgas y probar separadores/restrictores; confirmar retorno libre y pulsación en todos los puntos.
-- [ ] Medir encoder, rosca/altura, interruptor, antena, cargador, conectores USB, cableado e insertos.
+- [ ] Medir interruptor, antena, cargador, conectores USB, cableado e insertos.
 - [ ] Ensayar montaje sin batería y sin forzar; comprobar acceso a tornillos y conexiones, posibles interferencias y estabilidad mecánica.
 - [ ] Verificar batería, protección, corriente de carga, pinout JoyC, compatibilidad I2C, aislamiento de los dos USB y consumo en OFF.
 - [ ] Ajustar elevador a 5 V y probar bajo carga; verificar temperatura, picos y autonomía.

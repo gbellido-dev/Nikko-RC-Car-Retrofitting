@@ -2,7 +2,7 @@
 
 | Carpeta | Contenido | Estado |
 |---|---|---|
-| [`emisor/`](emisor) | Mando: JoyC + OLED + encoder + ESP32-C3 SuperMini | v0.1.0, escrito; **sin compilar para el ESP32 ni probar en hardware** |
+| [`emisor/`](emisor) | Mando: JoyC + OLED + ESP32-C3 SuperMini (sin encoder: los menús se manejan con las palancas) | v0.2.0, escrito; **sin compilar para el ESP32 ni probar en hardware** |
 | [`common/rc_protocol.h`](common/rc_protocol.h) | Tramas ESP-NOW compartidas TX/RX | v1 |
 | `receptor/` | Coche: ESP32-C3 + ESC KYRC 40A + servo D1090PL | Pendiente |
 
@@ -28,17 +28,17 @@ Provisionales, en `emisor/src/config.h` (README del mando §5):
 | Señal | GPIO SuperMini | Notas |
 |---|---|---|
 | I2C SDA / SCL (JoyC + OLED) | 4 / 5 | Bus compartido a 400 kHz, niveles de 3,3 V |
-| Encoder CLK / DT / SW | 6 / 7 / 10 | Encoder alimentado a 3,3 V |
+| GPIO 6 / 7 / 10 | libres | Antes encoder (eliminado en v0.2.0) |
 | Batería del mando | 0 (ADC) | Divisor 100 kΩ / 47 kΩ desde B+; sin divisor la pantalla muestra «TX sin medida» |
 
 ## Puesta en marcha en banco (en este orden)
 
-1. **Sin coche.** Cargar el firmware con solo JoyC, OLED y encoder conectados.
+1. **Sin coche.** Cargar el firmware con solo JoyC y OLED conectados. Hasta calibrar, la navegación usa los valores por defecto: si no responde bien, entrar al monitor con el pulsador derecho y calibrar primero.
 2. **Menú → JoyC → Monitor I2C.** Mover cada palanca por separado y comprobar:
    - que la izquierda arriba/abajo mueve `61` y la derecha izquierda/derecha mueve `62`. Si no, cambiar `IDX_THROTTLE` / `IDX_STEER` en `config.h`;
    - que el pulsador izquierdo enciende `b4` y el derecho `b0`. Si no, cambiar `BTN_MASK_LEFT` / `BTN_MASK_RIGHT`.
-3. Si un paso del encoder avanza dos líneas o ninguna, cambiar `ENC_STEPS_PER_DETENT` (4 ↔ 2); si gira al revés, `ENC_REVERSE`.
-4. **JoyC → Calibrar palancas.** Mover ambas palancas a todos los extremos, pulsar, soltarlas y pulsar otra vez.
+3. Si en las listas la palanca izquierda hacia arriba baja el cursor, cambiar `NAV_INVERT_Y`. Umbral y repetición: `NAV_*` en `config.h`.
+4. **JoyC → Calibrar palancas.** Mover ambas palancas a todos los extremos, apretar la palanca derecha, soltarlas y apretarla otra vez.
 5. **Batería → Ajuste ADC TX.** Con multímetro en B+, ajustar hasta que la tensión mostrada coincida.
 6. El enlace se probará cuando exista el receptor: sin él, la pantalla muestra «SIN VINCULAR» y no es posible armar. Esto es lo esperado.
 
@@ -50,12 +50,15 @@ Provisionales, en `emisor/src/config.h` (README del mando §5):
 | Dirección | Palanca derecha, eje horizontal |
 | Armar | Mantener pulsador izquierdo 2 s en la pantalla de inicio, con enlace y acelerador en neutro; el receptor debe confirmar |
 | Desarmar | Pulsador derecho, inmediato, desde cualquier pantalla |
-| Menú | Pulsación corta del encoder (solo desarmado) |
-| Navegar / cambiar valor | Girar encoder |
-| Aceptar / guardar | Pulsación corta |
-| Atrás / cancelar | Pulsación larga |
+| Menú | Apretar la palanca derecha (pulsación corta), solo desarmado |
+| Moverse por las listas | Palanca izquierda abajo/arriba, o derecha a derecha/izquierda |
+| Cambiar un valor | Palanca derecha a derecha/izquierda, o izquierda arriba/abajo. Mantener: repite; a fondo: repite rápido |
+| Aceptar / guardar | Apretar la palanca derecha (corta) |
+| Atrás / cancelar | Mantener apretada la palanca derecha 0,6 s |
 
-**Emparejar un coche:** con el coche apagado, en el mando ir a Menú → Emparejar → Buscar receptores. Después encender el coche: durante sus 3 primeros segundos aparece en la lista. Elegirlo y pulsar. El receptor queda guardado en el perfil activo; cada perfil puede tener un coche distinto.
+Los menús solo responden **desarmado**: armado, las palancas solo conducen. La pulsación derecha que desarma no abre el menú al soltarla.
+
+**Emparejar un coche:** con el coche apagado, en el mando ir a Menú → Emparejar → Buscar receptores. Después encender el coche: durante sus 3 primeros segundos aparece en la lista. Elegirlo y apretar la palanca derecha. El receptor queda guardado en el perfil activo; cada perfil puede tener un coche distinto.
 
 Indicador RGB del JoyC: apagado sin enlace · azul intermitente buscando · azul fijo enlazado y desarmado · amarillo intermitente armando · verde armado · rojo intermitente enlace perdido o failsafe.
 
@@ -95,7 +98,7 @@ Los valores se aplican en vivo mientras se editan y se guardan en NVS solo al co
 | `config.h` | Pines, registros, tiempos |
 | `storage` | Perfiles y sistema en NVS |
 | `joyc` | Lectura I2C y RGB del JoyC |
-| `encoder` | Encoder por interrupción y pulsador con antirrebote |
+| `nav` | Navegación de menús con las palancas y el pulsador derecho (solo desarmado) |
 | `battery` | ADC y curvas orientativas Li-ion / NiMH |
 | `radio` | ESP-NOW, cola de recepción, RSSI |
 | `rclink` | Sesión, control, telemetría, búsqueda y vinculación |

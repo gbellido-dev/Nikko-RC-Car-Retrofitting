@@ -16,6 +16,7 @@ uint16_t servoUs();
 float throttle();     // -1..1 tras calibración y zona muerta
 float steer();
 bool inputValid();
+uint8_t buttons();     // registro de pulsadores del último ciclo (0 si JoyC inválido)
 uint8_t armHoldPercent(uint32_t now);  // progreso de la pulsación de armado
 bool linkLost(uint32_t now);           // hubo enlace y se ha perdido
 }  // namespace control

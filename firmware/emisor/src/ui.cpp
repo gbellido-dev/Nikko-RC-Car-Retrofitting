@@ -7,7 +7,7 @@
 #include "battery.h"
 #include "config.h"
 #include "control.h"
-#include "encoder.h"
+#include "nav.h"
 #include "joyc.h"
 #include "rclink.h"
 #include "radio.h"
@@ -251,10 +251,10 @@ static void actFactory() {
 }
 
 // ---------------------------------------------------------------- entrada ---
-static void handleInput(int32_t d, enc::Button b) {
+static void handleInput(int32_t d, nav::Button b) {
   switch (scr) {
     case HOME:
-      if (b == enc::BTN_SHORT) {
+      if (b == nav::BTN_SHORT) {
         if (control::state() != control::DISARMED) toast("Desarma primero");
         else openMenu(M_MAIN);
       }
@@ -266,7 +266,7 @@ static void handleInput(int32_t d, enc::Button b) {
       if (d) L.cursor = constrain((int)L.cursor + d, 0, m.n - 1);
       if (L.cursor < L.top) L.top = L.cursor;
       if (L.cursor >= L.top + 4) L.top = L.cursor - 3;
-      if (b == enc::BTN_SHORT) {
+      if (b == nav::BTN_SHORT) {
         const Item& it = m.items[L.cursor];
         if (it.kind == K_SUB) openMenu(it.sub);
         else if (it.kind == K_ACT) it.act();
@@ -275,7 +275,7 @@ static void handleInput(int32_t d, enc::Button b) {
           editBackup = *valuePtr(it);
           scr = EDIT;
         }
-      } else if (b == enc::BTN_LONG) {
+      } else if (b == nav::BTN_LONG) {
         depth--;
         backToMenu();
       }
@@ -289,11 +289,11 @@ static void handleInput(int32_t d, enc::Button b) {
         if (it.kind == K_BOOL) *v = d > 0 ? 1 : 0;
         else *v = constrain((int)*v + d * it.st, it.mn, it.mx);
       }
-      if (b == enc::BTN_SHORT) {
+      if (b == nav::BTN_SHORT) {
         saveItem(it);
         toast("Guardado");
         scr = MENU;
-      } else if (b == enc::BTN_LONG) {
+      } else if (b == nav::BTN_LONG) {
         *v = editBackup;
         scr = MENU;
       }
@@ -302,13 +302,13 @@ static void handleInput(int32_t d, enc::Button b) {
 
     case PROFILES:
       if (d) listCursor = constrain(listCursor + d, 0, NUM_PROFILES - 1);
-      if (b == enc::BTN_SHORT) {
+      if (b == nav::BTN_SHORT) {
         storage::sys.active_profile = listCursor;
         storage::saveSys();
         rclink::onProfileChanged();
         toast(storage::active().name);
         scr = MENU;
-      } else if (b == enc::BTN_LONG) {
+      } else if (b == nav::BTN_LONG) {
         scr = MENU;
       }
       break;
@@ -321,7 +321,7 @@ static void handleInput(int32_t d, enc::Button b) {
         i = ((i + d) % n + n) % n;
         nameBuf[namePos] = CHARSET[i];
       }
-      if (b == enc::BTN_SHORT && ++namePos >= NAME_LEN) {
+      if (b == nav::BTN_SHORT && ++namePos >= NAME_LEN) {
         int len = NAME_LEN;
         while (len > 0 && nameBuf[len - 1] == ' ') len--;
         if (len == 0) {
@@ -334,7 +334,7 @@ static void handleInput(int32_t d, enc::Button b) {
           toast("Guardado");
         }
         scr = MENU;
-      } else if (b == enc::BTN_LONG) {
+      } else if (b == nav::BTN_LONG) {
         scr = MENU;
       }
       break;
@@ -342,9 +342,9 @@ static void handleInput(int32_t d, enc::Button b) {
 
     case SCAN:
       if (d && rclink::scanCount()) listCursor = constrain(listCursor + d, 0, rclink::scanCount() - 1);
-      if (b == enc::BTN_SHORT && rclink::scanCount() && rclink::bindState() != rclink::BIND_WAIT) {
+      if (b == nav::BTN_SHORT && rclink::scanCount() && rclink::bindState() != rclink::BIND_WAIT) {
         rclink::bind(rclink::scanItem(listCursor).mac);
-      } else if (b == enc::BTN_LONG) {
+      } else if (b == nav::BTN_LONG) {
         rclink::stopScan();
         rclink::clearBindState();
         scr = MENU;
@@ -352,7 +352,7 @@ static void handleInput(int32_t d, enc::Button b) {
       break;
 
     case CALIB:
-      if (b == enc::BTN_SHORT) {
+      if (b == nav::BTN_SHORT) {
         if (calStage == 0) {
           calStage = 1;
         } else {
@@ -370,22 +370,22 @@ static void handleInput(int32_t d, enc::Button b) {
           }
           scr = MENU;
         }
-      } else if (b == enc::BTN_LONG) {
+      } else if (b == nav::BTN_LONG) {
         scr = MENU;
       }
       break;
 
     case MONITOR:
     case STATS:
-      if (b != enc::BTN_NONE) scr = MENU;
+      if (b != nav::BTN_NONE) scr = MENU;
       break;
 
     case CONFIRM:
       if (d) confirmYes = d > 0;
-      if (b == enc::BTN_SHORT) {
+      if (b == nav::BTN_SHORT) {
         scr = MENU;
         if (confirmYes && confirmFn) confirmFn();
-      } else if (b == enc::BTN_LONG) {
+      } else if (b == nav::BTN_LONG) {
         scr = MENU;
       }
       break;
@@ -541,7 +541,7 @@ static void drawCalib() {
     row(3, buf);
   } else {
     row(0, "Suelta las palancas");
-    row(1, "y pulsa");
+    row(1, "y pulsa la derecha");
     snprintf(buf, sizeof(buf), "A %3d  D %3d", t, s);
     row(3, buf);
   }
@@ -640,9 +640,10 @@ void begin(JoyC* joy) {
 }
 
 void update(uint32_t now) {
-  const int32_t d = enc::takeDetents();
-  const enc::Button b = enc::takeButton();
-  if (d || b != enc::BTN_NONE) {
+  nav::setValueMode(scr == EDIT || scr == NAME || scr == CONFIRM);
+  const int32_t d = nav::takeDetents();
+  const nav::Button b = nav::takeButton();
+  if (d || b != nav::BTN_NONE) {
     lastInput = now;
     if (asleep) {  // el primer gesto solo despierta
       asleep = false;

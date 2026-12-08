@@ -7,8 +7,8 @@
 #include "battery.h"
 #include "config.h"
 #include "control.h"
-#include "encoder.h"
 #include "joyc.h"
+#include "nav.h"
 #include "rclink.h"
 #include "storage.h"
 #include "ui.h"
@@ -22,7 +22,6 @@ void setup() {
   Wire.begin(PIN_SDA, PIN_SCL, I2C_HZ);
   Wire.setTimeOut(5);  // un bus colgado no debe parar el bucle
   battery::begin();
-  enc::begin();
   ui::begin(&joyc);
   control::begin(&joyc);
   if (!rclink::begin()) ui::toast("Error ESP-NOW");
@@ -32,13 +31,13 @@ void setup() {
 
 void loop() {
   const uint32_t now = millis();
-  enc::poll(now);
   rclink::poll(now);
 
   if ((int32_t)(now - nextCtrl) >= 0) {
     nextCtrl += CONTROL_PERIOD_MS;
     if ((int32_t)(now - nextCtrl) > (int32_t)CONTROL_PERIOD_MS) nextCtrl = now;  // sin ráfagas
     control::tick(now);
+    nav::poll(now);
     ui::pushRow();
   }
   if ((int32_t)(now - nextBat) >= 0) {
