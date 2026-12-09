@@ -1,6 +1,6 @@
 # Mando RC JoyC V4 — documentación integral del proyecto
 
-**Revisión documental:** 9 de diciembre de 2026 · **CAD:** V5.0 «fino»: cuerpo de 25 mm con dos cúpulas de 32,3 mm sobre las palancas; pantalla entre las palancas; sin encoder · **Estado:** prototipo mecánico, electrónica y firmware pendientes de integración y ensayo físico.
+**Revisión documental:** 9 de diciembre de 2026 · **CAD:** V5.1 «fino»: cuerpo de 25 mm, dos cúpulas de 32,3 mm sobre las palancas y un realce de 28 mm para la pantalla, sobre la batería; sin encoder · **Estado:** prototipo mecánico, electrónica y firmware pendientes de integración y ensayo físico.
 
 ![Vista del modelo CAD](vista_assembly.png)
 
@@ -74,7 +74,8 @@ Sistema CAD: X horizontal, Y+ hacia el canto superior, Z+ hacia el frontal. Unid
 Para bajar el mando de 44 a 25 mm, el JoyC baja casi al suelo (z = 6,3) y todo lo demás sale de debajo de él:
 
 - **Franja superior** (de izquierda a derecha): cargador con su USB-C en el costado izquierdo, batería 603450 tumbada a lo largo, ESP32 con su USB-C en el costado derecho. Interruptor y antena siguen en el canto superior.
-- **Pantalla** entre las dos palancas, colgada de la tapa, sobre el centro del JoyC.
+- **Pantalla** (V5.1) sobre la batería, bajo un realce propio de 34 × 34,5 mm que sube a 28 mm, con chaflán como las cúpulas. Ventana con esquinas de radio 2 y canto exterior redondeado de radio 1,6. Bajo el PCB del OLED quedan 6,3 mm sobre la brida de batería para el conector y los cables.
+- Sin rótulos en la cara superior (V5.1).
 - **Cúpulas**: solo la zona de las palancas sube a 32,3 mm (joystick + eje + palanca necesitan 26 mm sobre el PCB del JoyC). Ø36 con chaflán; las ranuras están en ellas.
 - El cuerpo crece de 96 a 102 mm de fondo para que quepa la batería de 35 mm sobre el JoyC.
 - **Hay que desoldar el portapilas del JoyC** (15 mm bajo su PCB). Debajo del JoyC solo quedan 3,5 mm para los pines pasantes: recortarlos a ras si sobresalen más.
@@ -304,7 +305,7 @@ Todos los STL están en mm. OpenSCAD es el formato fuente paramétrico original;
 | Archivo | Cantidad a imprimir | Función |
 |---|---:|---|
 | base.stl | 1 | Trasera con soportes, puertos y alojamiento de batería |
-| front.stl | 1 | Tapa (V5.0): cubierta de 6 mm con dos cúpulas y sus ranuras, ventana OLED entre ellas, labio y 4 columnas con insertos M3. Imprime boca arriba con soportes interiores |
+| front.stl | 1 | Tapa (V5.0): cubierta de 6 mm con dos cúpulas y sus ranuras, realce con la ventana OLED sobre la batería, labio y 4 columnas con insertos M3. Imprime boca arriba con soportes interiores |
 | bat_strap.stl | 1 | Brida de batería: lengüeta bajo el gancho de la pared + un M2 (V4.4) |
 | pcb_clip.stl | 4 | Clips de fijación de las placas USB |
 | lever.stl | 2 | Palanca fina sobre el eje desnudo del joystick (V4.6); imprime de pie, cubo en la cama |

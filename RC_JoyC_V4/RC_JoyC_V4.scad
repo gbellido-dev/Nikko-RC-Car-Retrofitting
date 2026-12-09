@@ -1,4 +1,4 @@
-// RC JoyC V5.0 - mm. Parametric prototype. Y+ = top; Z+ = front.
+// RC JoyC V5.1 - mm. Parametric prototype. Y+ = top; Z+ = front.
 // V5 "slim": JoyC almost on the floor (its battery holder desoldered), battery / charger / ESP32 moved
 // to the upper band, OLED between the levers. Body top_z thick, two raised pods over the levers.
 // V4.7: no encoder, the levers drive the menus.
@@ -20,8 +20,6 @@ gate_width=lever_rod_d+slot_play; gate_length=lever_rod_d+2*slot_travel; gate_sp
 // Cover: flat deck at top_z, two round pods (pod_d) over the levers up to pod_z, slots in the pods.
 top_z=25; top_t=2.8; gate_th=top_t; top_chamfer=3; pod_z=joy_z+26; pod_d=36; pod_ch=2;
 seam=19; // base / cover joint (above switch body and antenna seat)
-// OLED between the two levers, hanging from the deck.
-oled_y=joy_y; oled_x=0; oled_pcb=[27.5,27.8]; oled_pitch=[23.5,23.8]; oled_window=[24.2,13.3]; oled_window_dy=2.098; oled_post_z=top_z-top_t-3.7;
 // Charger (left) and ESP32 (right) in the upper band, USB-C through the side walls.
 charger_w=23.5; charger_l=19; charger_usb_offset=5.5; charger_x=-W/2+wall+.4+charger_l/2; charger_y=16;
 esp_w=18; esp_l=22.52; esp_x=W/2-wall-.4-esp_l/2; esp_y=14; usb_z=8.4; usb_w=13.8; usb_h=8;
@@ -34,6 +32,9 @@ case_x=55; case_y=H/2-11;
 bat_w=35; bat_l=52; bat_t=7; bat_clear=.6; bat_pad=1; bat_rib_h=4; bat_notch=14; bat_rb=1.6;
 bat_x=0; bat_y0=joy_y+28.5+.6+bat_rb; bat_y=bat_y0+(bat_w+2*bat_clear)/2;
 bat_post_x=(bat_l+2*bat_clear)/2+bat_rb+3.1;
+// V5.1: OLED above the battery, under its own raised bezel (oled_top), window with rounded edges.
+oled_y=bat_y; oled_x=0; oled_pcb=[27.5,27.8]; oled_pitch=[23.5,23.8]; oled_window=[24.2,13.3]; oled_window_dy=2.098;
+oled_top=28; oled_pod=[34,34.5]; oled_pod_r=5; win_r=2; win_fillet=1.6; oled_post_z=oled_top-top_t-3.7;
  bat_post_d=5.6; strap_th=2.4; strap_w=7; strap_z=floor_t+bat_pad+bat_t+.5; join_z=seam-2.27; // cover posts start level with its lip (both on the print bed) insert_d=4.2; insert_depth=5.2;
 module rr(w,h,r){offset(r=r)square([w-2*r,h-2*r],center=true);}
 module outline(i=0){rr(W-2*i,H-2*i,max(1,R-i));}
@@ -96,6 +97,14 @@ module base(){difference(){union(){
 // OLED posts hanging from the deck, M3 inserts at the foot of the four corner posts (M3x18 from below).
 module hood_shell(){hull(){linear_extrude(top_z-seam-top_chamfer)outline();linear_extrude(top_z-seam)outline(top_chamfer);}}
 module pod(){hull(){cylinder(d=pod_d,h=pod_z-top_z-pod_ch);cylinder(d=pod_d-2*pod_ch,h=pod_z-top_z);}}
+module oled_pod(){hull(){linear_extrude(oled_top-top_z-pod_ch)rr(oled_pod[0],oled_pod[1],oled_pod_r);linear_extrude(oled_top-top_z)rr(oled_pod[0]-2*pod_ch,oled_pod[1]-2*pod_ch,oled_pod_r-pod_ch);}}
+// Window: rounded corners (win_r) and a quarter-round edge (win_fillet) on the outer face. Origin: outer face.
+module oled_window_cut(){n=8;
+ at(0,0,-top_t-eps)linear_extrude(top_t+2*eps)rr(oled_window[0],oled_window[1],win_r);
+ for(i=[0:n-1])hull(){for(k=[i,i+1]){d=win_fillet*k/n;o=win_fillet-sqrt(win_fillet*win_fillet-(win_fillet-d)*(win_fillet-d));
+  at(0,0,-d-eps)linear_extrude(.01)rr(oled_window[0]+2*o,oled_window[1]+2*o,win_r+o);}}
+ at(0,0,-eps)linear_extrude(1)rr(oled_window[0]+2*win_fillet,oled_window[1]+2*win_fillet,win_r+win_fillet);
+}
 module slot_cut(axis){
  at(0,0,-eps)linear_extrude(gate_th+2*eps)rotate([0,0,axis])capsule(gate_width,gate_length);
  for(z=[-.05,gate_th-.55])at(0,0,z)linear_extrude(.6,scale=z<0?.95:1.05)rotate([0,0,axis])capsule(z<0?gate_width+.9:gate_width,gate_length+(z<0?.9:0));
@@ -103,20 +112,19 @@ module slot_cut(axis){
 module front_assembled(){difference(){union(){
   difference(){at(0,0,seam)hood_shell();at(0,0,seam-eps)linear_extrude(top_z-top_t-seam+eps)outline(wall);}
   for(x=[-33,33])at(x,joy_y,top_z-eps)pod();
+  at(oled_x,oled_y,top_z-eps)oled_pod();
   at(0,0,seam-2.15)difference(){linear_extrude(2.15+eps)outline(wall+.35);at(0,0,-eps)linear_extrude(2.15+3*eps)outline(wall+.35+1.2);}
   case_xy()at(0,0,join_z+0.12)cylinder(d=8.4,h=top_z-top_t-join_z-.12+eps);
-  oled_mounts()at(0,0,oled_post_z)cylinder(d=4.3,h=top_z-top_t-oled_post_z+eps);
+  oled_mounts()at(0,0,oled_post_z)cylinder(d=4.3,h=oled_top-top_t-oled_post_z+eps);
   }
   for(x=[-33,33])at(x,joy_y,top_z-top_t-eps)cylinder(d=pod_d-2*wall,h=pod_z-top_t-top_z+top_t+eps);
   for(i=[0,1])at(i==0?-33:33,joy_y,pod_z-gate_th)slot_cut(i*90);
-  at(oled_x,oled_y+oled_window_dy,top_z-top_t-eps)slab(oled_window[0],oled_window[1],.45,top_t+2*eps);
-  oled_mounts()at(0,0,oled_post_z-eps)cylinder(d=1.65,h=top_z-top_t-oled_post_z-.25);
+  difference(){at(oled_x,oled_y,top_z-top_t-eps)linear_extrude(oled_top-top_z+eps)rr(oled_pod[0]-2*wall,oled_pod[1]-2*wall,max(1,oled_pod_r-wall));oled_mounts()cylinder(d=4.3,h=oled_top);}
+  at(oled_x,oled_y+oled_window_dy,oled_top)oled_window_cut();
+  oled_mounts()at(0,0,oled_post_z-eps)cylinder(d=1.65,h=oled_top-top_t-oled_post_z-.25);
   // relief so the posts land on the OLED PCB corners without touching the glass.
   box(oled_x,oled_y+2,oled_post_z-eps,26.7+.6,19.26+.6,2.2+.4);
   case_xy()at(0,0,join_z+0.1)cylinder(d=insert_d,h=insert_depth+.05);
-  at(-33,joy_y-pod_d/2-3.5,top_z-.45)linear_extrude(.5)text("ESC",size=3,halign="center",valign="center");
-  at(33,joy_y-pod_d/2-3.5,top_z-.45)linear_extrude(.5)text("SERVO",size=3,halign="center",valign="center");
-  at(0,bat_y,top_z-.45)linear_extrude(.5)text("ESP-NOW",size=4,halign="center",valign="center");
 }}
 // V5: printed outer face UP, standing on the lip and the four posts; short supports only inside.
 module front_print(){translate([0,0,-(seam-2.15)])front_assembled();}

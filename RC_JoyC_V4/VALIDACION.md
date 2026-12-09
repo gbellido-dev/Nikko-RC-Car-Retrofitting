@@ -159,3 +159,18 @@ Regenerados `front.stl`, `lever.stl`, `gauge.stl` y las vistas.
 | Junta base ∩ tapa | Solo contacto plano en z = 19 |
 
 Regenerados `base.stl`, `front.stl`, `bat_strap.stl`, `lever.stl` y las vistas (mallas cerradas, una componente).
+
+## Revisión V5.1 — pantalla sobre la batería (9 de diciembre de 2026)
+
+- OLED centrado sobre la batería (y = 29,3) bajo un realce de 34 × 34,5 mm hasta z = 28, con chaflán de 2. PCB del OLED a z = 20, 6,3 mm sobre la brida de batería.
+- Ventana con esquinas de radio 2 y canto exterior redondeado de radio 1,6.
+- Eliminados los rótulos ESC, SERVO y ESP-NOW de la cara superior.
+
+| Comprobación (intersección CSG) | Resultado |
+|---|---|
+| Tapa ∩ maquetas | Vacía, salvo contacto plano de los postes con el PCB del OLED (z = 21,5) |
+| OLED ∩ batería, brida, JoyC | Vacía |
+| Tapa ∩ palancas en reposo | Vacía |
+| Junta base ∩ tapa | Solo contacto plano en z = 19 |
+
+Regenerado `front.stl` (malla cerrada, una componente) y las vistas; nueva `vista_pantalla.png`.

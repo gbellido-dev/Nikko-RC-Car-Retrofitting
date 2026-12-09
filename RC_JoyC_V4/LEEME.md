@@ -8,7 +8,7 @@ Dimensiones del cuerpo (V5.0): 126 x 102 x 25 mm, con dos cupulas sobre las pala
 |---|---:|---|
 | base.stl | 1 | Fondo, paredes, cuatro postes JoyC, soportes USB, alojamiento de bateria LiPo (V4.1), cableado |
 | bat_strap.stl | 1 | Brida de bateria (V4.4): lengueta bajo el gancho de la pared izquierda + un tornillo M2 autorroscante |
-| front.stl | 1 | V5.0: tapa con dos cupulas y sus ranuras (izq. vertical, der. horizontal), ventana OLED entre ellas, labio y 4 columnas con insertos M3. Orientada cara exterior ARRIBA; soportes solo interiores. Antes: cara exterior abajo, sin soportes |
+| front.stl | 1 | V5.0: tapa con dos cupulas y sus ranuras (izq. vertical, der. horizontal), realce con ventana OLED (bordes redondeados) sobre la bateria, labio y 4 columnas con insertos M3. Orientada cara exterior ARRIBA; soportes solo interiores. Antes: cara exterior abajo, sin soportes |
 | joy_shim.stl | segun ajuste | Arandela de 1 mm, para adaptar apoyo JoyC; no apilar sin revisar la altura del cubo de la palanca bajo la tapa |
 | pcb_clip.stl | 4 | Dos clips por placa USB; girar lengueta hacia borde de PCB. Evitar soldaduras |
 | lever.stl | 2 | V4.6: palanca fina (varilla 5 mm, bola 8 mm) sobre el eje desnudo del joystick, tras quitar el plastico original. De pie, cubo en la cama |
