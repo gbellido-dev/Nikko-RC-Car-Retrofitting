@@ -1,6 +1,6 @@
 # Mando RC JoyC V4 — documentación integral del proyecto
 
-**Revisión documental:** 9 de diciembre de 2026 · **CAD:** V5.1 «fino»: cuerpo de 25 mm, dos cúpulas de 32,3 mm sobre las palancas y un realce de 28 mm para la pantalla, sobre la batería; sin encoder · **Estado:** prototipo mecánico, electrónica y firmware pendientes de integración y ensayo físico.
+**Revisión documental:** 9 de diciembre de 2026 · **CAD:** V5.2 «fino», todos los cantos redondeados: cuerpo de 25 mm, dos cúpulas de 32,3 mm sobre las palancas y un realce de 28 mm para la pantalla, sobre la batería; sin encoder · **Estado:** prototipo mecánico, electrónica y firmware pendientes de integración y ensayo físico.
 
 ![Vista del modelo CAD](vista_assembly.png)
 
@@ -47,7 +47,7 @@ Sistema CAD: X horizontal, Y+ hacia el canto superior, Z+ hacia el frontal. Unid
 | Elemento | Cota | Procedencia / estado |
 |---|---|---|
 | Cuerpo | 126 × 102 × 25 (base 19 + tapa 6); cúpulas Ø36 hasta 32,3; las palancas sobresalen 18 sobre las cúpulas | V5.0 |
-| Pared / suelo / tapa (zona de ranuras) | 2,5 / 2,8 / 2,8 (5) | CAD; chaflán superior 3 |
+| Pared / suelo / tapa | 2,5 / 2,8 / 2,8 | CAD; cantos redondeados (V5.2) |
 | Radio de esquinas | 10 | CAD |
 | Holgura nominal del labio | 0,35 por lado | CAD |
 | JoyC, envolvente del plano | 106 × 57 × 49,1 (con palancas y portabatería) | Plano aportado; ficha web indica 100 × 55 × 50, por lo que verificar físicamente |
@@ -76,6 +76,7 @@ Para bajar el mando de 44 a 25 mm, el JoyC baja casi al suelo (z = 6,3) y todo l
 - **Franja superior** (de izquierda a derecha): cargador con su USB-C en el costado izquierdo, batería 603450 tumbada a lo largo, ESP32 con su USB-C en el costado derecho. Interruptor y antena siguen en el canto superior.
 - **Pantalla** (V5.1) sobre la batería, bajo un realce propio de 34 × 34,5 mm que sube a 28 mm, con chaflán como las cúpulas. Ventana con esquinas de radio 2 y canto exterior redondeado de radio 1,6. Bajo el PCB del OLED quedan 6,3 mm sobre la brida de batería para el conector y los cables.
 - Sin rótulos en la cara superior (V5.1).
+- **Cantos redondeados (V5.2)**: canto superior de la tapa R3, cúpulas de las palancas R2,5 con acuerdo cóncavo R2 en su base, realce de la pantalla R1,5 con acuerdo R2, borde exterior de las ranuras R1 y canto inferior de la base R1,5. Parámetros `top_round`, `pod_round`, `oled_round`, `pod_fillet`, `slot_round`, `base_round`.
 - **Cúpulas**: solo la zona de las palancas sube a 32,3 mm (joystick + eje + palanca necesitan 26 mm sobre el PCB del JoyC). Ø36 con chaflán; las ranuras están en ellas.
 - El cuerpo crece de 96 a 102 mm de fondo para que quepa la batería de 35 mm sobre el JoyC.
 - **Hay que desoldar el portapilas del JoyC** (15 mm bajo su PCB). Debajo del JoyC solo quedan 3,5 mm para los pines pasantes: recortarlos a ras si sobresalen más.

@@ -174,3 +174,15 @@ Regenerados `base.stl`, `front.stl`, `bat_strap.stl`, `lever.stl` y las vistas (
 | Junta base ∩ tapa | Solo contacto plano en z = 19 |
 
 Regenerado `front.stl` (malla cerrada, una componente) y las vistas; nueva `vista_pantalla.png`.
+
+## Revisión V5.2 — cantos redondeados (9 de diciembre de 2026)
+
+- Chaflanes sustituidos por radios: tapa R3, cúpulas R2,5 con acuerdo cóncavo R2 en la base, realce de la pantalla R1,5 con acuerdo R2, ranuras R1 en el borde exterior, canto inferior de la base R1,5. Espesor mínimo en los cantos de la tapa ≥ 2,2 mm.
+
+| Comprobación (intersección CSG) | Resultado |
+|---|---|
+| Tapa ∩ maquetas | Vacía, salvo contacto plano de los postes con el PCB del OLED |
+| Tapa ∩ palancas en reposo y a ±28° en su eje libre | Vacía |
+| Junta base ∩ tapa | Solo contacto plano en z = 19 |
+
+Regenerados `front.stl` y `base.stl` (mallas cerradas, una componente) y las vistas; nueva `vista_palanca.png`.

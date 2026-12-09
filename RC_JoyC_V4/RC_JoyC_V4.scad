@@ -1,4 +1,4 @@
-// RC JoyC V5.1 - mm. Parametric prototype. Y+ = top; Z+ = front.
+// RC JoyC V5.2 - mm. Parametric prototype. Y+ = top; Z+ = front.
 // V5 "slim": JoyC almost on the floor (its battery holder desoldered), battery / charger / ESP32 moved
 // to the upper band, OLED between the levers. Body top_z thick, two raised pods over the levers.
 // V4.7: no encoder, the levers drive the menus.
@@ -34,7 +34,9 @@ bat_x=0; bat_y0=joy_y+28.5+.6+bat_rb; bat_y=bat_y0+(bat_w+2*bat_clear)/2;
 bat_post_x=(bat_l+2*bat_clear)/2+bat_rb+3.1;
 // V5.1: OLED above the battery, under its own raised bezel (oled_top), window with rounded edges.
 oled_y=bat_y; oled_x=0; oled_pcb=[27.5,27.8]; oled_pitch=[23.5,23.8]; oled_window=[24.2,13.3]; oled_window_dy=2.098;
-oled_top=28; oled_pod=[34,34.5]; oled_pod_r=5; win_r=2; win_fillet=1.6; oled_post_z=oled_top-top_t-3.7;
+oled_top=28; oled_pod=[34,34.5]; oled_pod_r=5;
+// V5.2: rounded edges (radii) instead of chamfers.
+top_round=3; pod_round=2.5; oled_round=1.5; pod_fillet=2; slot_round=1; base_round=1.5; win_r=2; win_fillet=1.6; oled_post_z=oled_top-top_t-3.7;
  bat_post_d=5.6; strap_th=2.4; strap_w=7; strap_z=floor_t+bat_pad+bat_t+.5; join_z=seam-2.27; // cover posts start level with its lip (both on the print bed) insert_d=4.2; insert_depth=5.2;
 module rr(w,h,r){offset(r=r)square([w-2*r,h-2*r],center=true);}
 module outline(i=0){rr(W-2*i,H-2*i,max(1,R-i));}
@@ -66,7 +68,7 @@ module bat_strap(){p=2*bat_post_x;difference(){hull(){for(x=[0,p])cyl(x,0,0,stra
 module ch_frame(){at(charger_x,charger_y,0)rotate([0,0,-90])children();}
 module esp_frame(){at(esp_x,esp_y,0)rotate([0,0,90])children();}
 module base(){difference(){union(){
- difference(){linear_extrude(seam)outline();at(0,0,floor_t)linear_extrude(seam-floor_t+eps)outline(wall);}
+ difference(){at(0,0,seam)mirror([0,0,1])rtop(seam,base_round,6)outline();at(0,0,floor_t)linear_extrude(seam-floor_t+eps)outline(wall);}
  case_xy()at(0,0,floor_t-eps)cylinder(d=8.4,h=join_z-floor_t+eps);
  joy_mounts(){at(0,0,floor_t-eps)cylinder(d=6.2,h=joy_z-floor_t+eps);at(0,0,floor_t-eps)cylinder(d1=9,d2=6.2,h=joy_z-floor_t);}
  ch_frame()pcb_cradle(0,0,charger_w,charger_l,0);
@@ -95,9 +97,13 @@ module base(){difference(){union(){
 }}
 // One-piece cover: flat deck with chamfered edge, two raised pods over the levers (slots in the pods),
 // OLED posts hanging from the deck, M3 inserts at the foot of the four corner posts (M3x18 from below).
-module hood_shell(){hull(){linear_extrude(top_z-seam-top_chamfer)outline();linear_extrude(top_z-seam)outline(top_chamfer);}}
-module pod(){hull(){cylinder(d=pod_d,h=pod_z-top_z-pod_ch);cylinder(d=pod_d-2*pod_ch,h=pod_z-top_z);}}
-module oled_pod(){hull(){linear_extrude(oled_top-top_z-pod_ch)rr(oled_pod[0],oled_pod[1],oled_pod_r);linear_extrude(oled_top-top_z)rr(oled_pod[0]-2*pod_ch,oled_pod[1]-2*pod_ch,oled_pod_r-pod_ch);}}
+module hood_shell(){rtop(top_z-seam,top_round,10)outline();}
+module pod(){rtop(pod_z-top_z,pod_round)circle(d=pod_d,$fn=96);rfoot(pod_fillet)circle(d=pod_d,$fn=96);}
+// Convex 2D profile extruded to h with a quarter-round of radius rd on its top edge.
+module rtop(h,rd,n=8){hull(){linear_extrude(h-rd)children();for(i=[1:n]){a=90*i/n;at(0,0,h-rd+rd*sin(a)-.01)linear_extrude(.01)offset(delta=-(rd-rd*cos(a)))children();}}}
+// Concave fillet of radius rd at the foot of a convex 2D profile standing on z=0.
+module rfoot(rd,n=6){for(i=[0:n-1])hull(){for(k=[i,i+1]){z=rd*k/n;at(0,0,z)linear_extrude(.01)offset(delta=rd-sqrt(rd*rd-(rd-z)*(rd-z)))children();}}}
+module oled_pod(){rtop(oled_top-top_z,oled_round)rr(oled_pod[0],oled_pod[1],oled_pod_r);rfoot(pod_fillet)rr(oled_pod[0],oled_pod[1],oled_pod_r);}
 // Window: rounded corners (win_r) and a quarter-round edge (win_fillet) on the outer face. Origin: outer face.
 module oled_window_cut(){n=8;
  at(0,0,-top_t-eps)linear_extrude(top_t+2*eps)rr(oled_window[0],oled_window[1],win_r);
@@ -107,7 +113,11 @@ module oled_window_cut(){n=8;
 }
 module slot_cut(axis){
  at(0,0,-eps)linear_extrude(gate_th+2*eps)rotate([0,0,axis])capsule(gate_width,gate_length);
- for(z=[-.05,gate_th-.55])at(0,0,z)linear_extrude(.6,scale=z<0?.95:1.05)rotate([0,0,axis])capsule(z<0?gate_width+.9:gate_width,gate_length+(z<0?.9:0));
+ at(0,0,-.05)linear_extrude(.6,scale=.95)rotate([0,0,axis])capsule(gate_width+.9,gate_length+.9);
+ // rounded outer edge of the slot
+ for(i=[0:5])hull(){for(k=[i,i+1]){d=slot_round*k/6;o=slot_round-sqrt(slot_round*slot_round-(slot_round-d)*(slot_round-d));
+  at(0,0,gate_th-d)linear_extrude(.01)rotate([0,0,axis])capsule(gate_width+2*o,gate_length+2*o);}}
+ at(0,0,gate_th-eps)linear_extrude(1)rotate([0,0,axis])capsule(gate_width+2*slot_round,gate_length+2*slot_round);
 }
 module front_assembled(){difference(){union(){
   difference(){at(0,0,seam)hood_shell();at(0,0,seam-eps)linear_extrude(top_z-top_t-seam+eps)outline(wall);}
