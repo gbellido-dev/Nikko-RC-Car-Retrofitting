@@ -139,3 +139,23 @@ Regenerados `front.stl`, `lever.stl`, `gauge.stl` y las vistas.
 
 - Se elimina el encoder HW-040 y su ruleta: taladro de la tapa, maqueta y `knob.stl`. Los menús se manejan con las palancas (firmware emisor v0.2.0, módulo `nav`), solo con el coche desarmado. Quedan libres los GPIO 6, 7 y 10.
 - Tapa ∩ maquetas: vacía, salvo el contacto plano de los postes con el PCB del OLED. Tapa ∩ palancas en reposo: vacía. `front.stl` regenerado (malla cerrada, una componente).
+
+## Revisión V5.0 — versión fina (9 de diciembre de 2026)
+
+- JoyC a z = 6,3 (portapilas desoldado, 3,5 mm bajo el PCB). `joy_y` = −19,5: borde inferior a 0,5 de la pared.
+- Batería 603450 tumbada en la franja superior (x = 0, y = 29,3), cargador a la izquierda y ESP32 a la derecha, ambos girados con el USB-C hacia los costados. Interruptor (x = −44, z = 10) y antena (x = 44, z = 10) en el canto superior.
+- OLED entre las palancas (y = joy_y). Cuerpo 126 × 102 × 25; cúpulas Ø36 hasta 32,3 con las ranuras; junta a z = 19.
+- Columnas de la tapa a ras de su labio; tapa impresa boca arriba. Tornillos M3×18.
+- Corregidos los rótulos de los costados, que quedaban como huecos cerrados dentro de la pared.
+
+| Comprobación (intersección CSG) | Resultado |
+|---|---|
+| Tapa ∩ maquetas | Vacía, salvo contacto plano de los postes con el PCB del OLED (z = 18,5) |
+| Base ∩ maquetas (JoyC, batería, placas, interruptor, antena, OLED) | Volumen 0: solo apoyos |
+| JoyC ∩ batería, placas, interruptor, antena, OLED | Vacía |
+| Batería ∩ placas, interruptor, antena, OLED | Vacía |
+| Palancas en reposo / ±28° en su eje libre | Vacía |
+| Palanca izq. 2,5° en el eje bloqueado | Vacía; a 8° toca la ranura |
+| Junta base ∩ tapa | Solo contacto plano en z = 19 |
+
+Regenerados `base.stl`, `front.stl`, `bat_strap.stl`, `lever.stl` y las vistas (mallas cerradas, una componente).

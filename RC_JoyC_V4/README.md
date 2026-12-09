@@ -1,6 +1,6 @@
 # Mando RC JoyC V4 — documentación integral del proyecto
 
-**Revisión documental:** 8 de diciembre de 2026 · **CAD:** V4.7 (caja cerrada tipo Nikko de 44 mm, palancas finas, sin encoder: los menús se manejan con las palancas) · **Estado:** prototipo mecánico, electrónica y firmware pendientes de integración y ensayo físico.
+**Revisión documental:** 9 de diciembre de 2026 · **CAD:** V5.0 «fino»: cuerpo de 25 mm con dos cúpulas de 32,3 mm sobre las palancas; pantalla entre las palancas; sin encoder · **Estado:** prototipo mecánico, electrónica y firmware pendientes de integración y ensayo físico.
 
 ![Vista del modelo CAD](vista_assembly.png)
 
@@ -46,7 +46,7 @@ Sistema CAD: X horizontal, Y+ hacia el canto superior, Z+ hacia el frontal. Unid
 
 | Elemento | Cota | Procedencia / estado |
 |---|---|---|
-| Cuerpo | 126 × 96 × 44 (base 28,2 + tapa 15,8); las palancas sobresalen 18 | V4.6 |
+| Cuerpo | 126 × 102 × 25 (base 19 + tapa 6); cúpulas Ø36 hasta 32,3; las palancas sobresalen 18 sobre las cúpulas | V5.0 |
 | Pared / suelo / tapa (zona de ranuras) | 2,5 / 2,8 / 2,8 (5) | CAD; chaflán superior 3 |
 | Radio de esquinas | 10 | CAD |
 | Holgura nominal del labio | 0,35 por lado | CAD |
@@ -55,7 +55,7 @@ Sistema CAD: X horizontal, Y+ hacia el canto superior, Z+ hacia el frontal. Unid
 | Diámetro exterior de cada joystick | 40 | Plano JoyC |
 | Fijaciones JoyC | 28 × 38, fila superior a 5 del borde | Plano; diámetro real por medir |
 | Altura frontal JoyC respecto a su base | 34 | Plano |
-| Altura de apoyo JoyC en carcasa | Z = 18 (portapilas del JoyC a 0,1 del suelo; 4,3 sobre la brida de batería) | V4.5, provisional |
+| Altura de apoyo JoyC en carcasa | Z = 6,3 (3,5 sobre el suelo para los pines pasantes). **Exige desoldar el portapilas del JoyC** | V5.0, provisional |
 | ESP32 | 22,52 × 18 | Medida facilitada; altura y conector por verificar |
 | LX-LCBST | 23,5 × 19 | Cota comercial provisional; orientación y posición USB estimadas |
 | OLED PCB | 27,5 × 27,8 | Plano aportado |
@@ -63,11 +63,22 @@ Sistema CAD: X horizontal, Y+ hacia el canto superior, Z+ hacia el frontal. Unid
 | OLED área visible / activa | 23,744 × 12,864 / 21,744 × 10,864 | Plano |
 | OLED fijaciones | 23,5 × 23,8, agujeros Ø2 | Plano |
 | OLED ventana CAD | 24,2 × 13,3, desplazada +2,098 en Y desde centro PCB | CAD |
-| Interruptor | Taladro Ø6,4 en el canto superior; cuerpo 11,6 × 12,8 × 10,2 + pines 4 | V4.2, cotas del plano del fabricante; comprobar rosca y longitud del casquillo |
-| Antena | Ø6,6; asiento reforzado de unos 3,6 | CAD, provisional |
-| USB-C (dos huecos) | 13,8 × 8, alivio exterior 16 × 9,5 | CAD, incluye espacio para clavija |
+| Interruptor | Taladro Ø6,4 en el canto superior (x = −44, z = 10); cuerpo 11,6 × 12,8 × 10,2 + pines 4 | V4.2, cotas del plano del fabricante; comprobar rosca y longitud del casquillo |
+| Antena | Ø6,6 en el canto superior (x = 44, z = 10); asiento reforzado de unos 3,6 | CAD, provisional |
+| USB-C (dos huecos) | 13,8 × 8 en los costados (CHARGE izquierda, PROG derecha), alivio exterior 16 × 9,5 | V5.0, incluye espacio para clavija |
 | Abertura indicación carga | 7 × 3 | CAD, posición LED provisional; guía de luz no incluida |
-| Alojamiento batería | 36,2 × 53,2 interior, nervios de 4 mm + pared lateral, ranura de 14 mm para cables hacia el cargador; brida impresa a z = 11,3 | V4.2 (603450 de 35 mm de ancho) |
+| Alojamiento batería | 53,2 × 36,2 interior en la franja superior, lado largo en X, nervios de 4 mm, ranura de 14 mm hacia el cargador; brida impresa a z = 11,3 | V5.0 (603450 de 35 mm de ancho) |
+
+### V5.0: versión fina
+
+Para bajar el mando de 44 a 25 mm, el JoyC baja casi al suelo (z = 6,3) y todo lo demás sale de debajo de él:
+
+- **Franja superior** (de izquierda a derecha): cargador con su USB-C en el costado izquierdo, batería 603450 tumbada a lo largo, ESP32 con su USB-C en el costado derecho. Interruptor y antena siguen en el canto superior.
+- **Pantalla** entre las dos palancas, colgada de la tapa, sobre el centro del JoyC.
+- **Cúpulas**: solo la zona de las palancas sube a 32,3 mm (joystick + eje + palanca necesitan 26 mm sobre el PCB del JoyC). Ø36 con chaflán; las ranuras están en ellas.
+- El cuerpo crece de 96 a 102 mm de fondo para que quepa la batería de 35 mm sobre el JoyC.
+- **Hay que desoldar el portapilas del JoyC** (15 mm bajo su PCB). Debajo del JoyC solo quedan 3,5 mm para los pines pasantes: recortarlos a ras si sobresalen más.
+- Tornillos de la carcasa M3×18 (antes ×25).
 
 ### Distribución y fijaciones
 
@@ -80,10 +91,10 @@ Sistema CAD: X horizontal, Y+ hacia el canto superior, Z+ hacia el frontal. Unid
 | JoyC | Cuatro postes con agujero piloto Ø1,65, tornillos M2 provisionales; queda totalmente cubierto por la tapa |
 | OLED | Cuatro postes colgados de la tapa, con rebaje para no tocar el cristal; fijar por PCB |
 | ESP32 y cargador | Cunas independientes, dos clips por placa; evitar componentes y soldaduras |
-| Batería | Alojamiento bajo la palanca izquierda, junto al cargador; almohadilla de espuma adhesiva de 1 mm y brida `bat_strap.stl`: lengüeta bajo un gancho de la pared lateral y un tornillo M2 (V4.4). Acceso desmontando tapa/JoyC |
+| Batería | Franja superior, entre cargador y ESP32 (V5.0); espuma adhesiva de 1 mm y brida `bat_strap.stl` con dos tornillos M2. Acceso quitando solo la tapa |
 | Antena | Conector de panel roscado y arandelas |
 | Interruptor | Casquillo roscado por el taladro Ø6,4 con tuerca y arandela por fuera; la arandela de lengüeta antigiro puede doblarse plana o quitarse |
-| Carcasa | Cuatro insertos M3 al pie de las columnas de la tapa, piloto Ø4,2 × 5,2; tornillos M3×25 desde el fondo |
+| Carcasa | Cuatro insertos M3 al pie de las columnas de la tapa, piloto Ø4,2 × 5,2; tornillos M3×18 desde el fondo (V5.0) |
 | Cableado | Guías de cable; divisor de batería en el propio cableado (termorretráctil) o en el interruptor; mantener separado de palancas y tornillos |
 
 ![Base](vista_base.png)
@@ -102,11 +113,11 @@ Se conservan los mecanismos y pulsadores del JoyC. **V4.4:** la tapa superior es
 
 ### Impresión y montaje
 
-PETG, 0,20 mm de capa, cuatro perímetros, 25–35 % de relleno, cinco capas superiores e inferiores. Base plana sobre cama; tapa (`front.stl`) ya orientada con la cara exterior en la cama, sin soportes (chaflán a 37°); galgas planas. Usar soportes locales en huecos laterales si se necesitan. Imprimir primero `gauge.stl`, `gauge_ports.stl` y `joy_gauge.stl`. Ajustar `top_z` y `gate_width` según las galgas antes de imprimir `front.stl` (tapa). Revisar longitudes de tornillos e insertos con las unidades reales. Procedimiento detallado en [LEEME.md](LEEME.md).
+PETG, 0,20 mm de capa, cuatro perímetros, 25–35 % de relleno, cinco capas superiores e inferiores. Base plana sobre cama; tapa (`front.stl`) ya orientada **con la cara exterior hacia arriba** (V5.0, por las cúpulas), apoyada en el labio y las cuatro columnas: soportes solo en el interior (bajo la piel y dentro de las cúpulas), la cara vista no los toca; galgas planas. Usar soportes locales en huecos laterales si se necesitan. Imprimir primero `gauge.stl`, `gauge_ports.stl` y `joy_gauge.stl`. Ajustar `top_z` y `gate_width` según las galgas antes de imprimir `front.stl` (tapa). Revisar longitudes de tornillos e insertos con las unidades reales. Procedimiento detallado en [LEEME.md](LEEME.md).
 
 ## 4. Alimentación y puertos USB
 
-Dos USB-C independientes en el canto inferior: CHARGE a la izquierda y PROG a la derecha (visto de frente). No utilizar el USB de programación para cargar la batería.
+Dos USB-C independientes en los costados (V5.0): CHARGE en el izquierdo y PROG en el derecho (visto de frente). No utilizar el USB de programación para cargar la batería.
 
 **V4.1: la celda del JoyC no se usa.** Se retira y se sustituye por una LiPo 1S externa de 1000–1200 mAh conectada al cargador. Así el interruptor general apaga **todo** el mando (ESP32, JoyC, OLED y encoder), y no solo el ESP32.
 
@@ -293,7 +304,7 @@ Todos los STL están en mm. OpenSCAD es el formato fuente paramétrico original;
 | Archivo | Cantidad a imprimir | Función |
 |---|---:|---|
 | base.stl | 1 | Trasera con soportes, puertos y alojamiento de batería |
-| front.stl | 1 | Tapa superior cerrada (V4.4): paredes, labio, ranuras limitadoras, ventana OLED, 4 columnas con insertos M3. Orientada para imprimir |
+| front.stl | 1 | Tapa (V5.0): cubierta de 6 mm con dos cúpulas y sus ranuras, ventana OLED entre ellas, labio y 4 columnas con insertos M3. Imprime boca arriba con soportes interiores |
 | bat_strap.stl | 1 | Brida de batería: lengüeta bajo el gancho de la pared + un M2 (V4.4) |
 | pcb_clip.stl | 4 | Clips de fijación de las placas USB |
 | lever.stl | 2 | Palanca fina sobre el eje desnudo del joystick (V4.6); imprime de pie, cubo en la cama |
